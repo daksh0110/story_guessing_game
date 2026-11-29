@@ -7,6 +7,7 @@ type OptionGroupProps<T extends string | number> = {
   value: T;
   onChange: (value: T) => void;
   formatOption?: (option: T) => string;
+  disabled?: boolean;
 };
 
 /** Pill-style single choice, for settings such as difficulty and team. */
@@ -16,6 +17,7 @@ export default function OptionGroup<T extends string | number>({
   value,
   onChange,
   formatOption = (option: T) => String(option),
+  disabled = false,
 }: OptionGroupProps<T>) {
   const labelId = useId();
 
@@ -35,12 +37,14 @@ export default function OptionGroup<T extends string | number>({
               type="button"
               role="radio"
               aria-checked={active}
+              disabled={disabled}
               onClick={() => onChange(option)}
               className={clsx(
                 "rounded-xl border-2 px-4 py-2 font-semibold transition",
                 active
                   ? "border-ink bg-ink text-white"
                   : "border-ink/15 bg-white hover:border-ink/40",
+                disabled && "cursor-not-allowed opacity-50 hover:border-ink/15",
               )}
             >
               {formatOption(option)}

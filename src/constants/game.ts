@@ -21,9 +21,9 @@ export const DRAW_SECONDS_BY_DIFFICULTY: Record<Difficulty, number> = {
   Hard: 60,
 };
 
-export const MAX_PLAYER_OPTIONS: readonly number[] = [4, 6, 8];
+export const MAX_PLAYER_OPTIONS: readonly number[] = [2, 4, 6, 8];
 
-export const MIN_PLAYERS_TO_START = 4;
+export const MIN_PLAYERS_TO_START = 2;
 export const ROOM_CODE_LENGTH = 4;
 export const ROOM_RETENTION_MS = 24 * 60 * 60 * 1000;
 /** Extra time after the timer ends so late artist submissions still land. */

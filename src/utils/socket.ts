@@ -44,6 +44,29 @@ export function joinSocketRoom(
   });
 }
 
+export function leaveSocketRoom(
+  code: string,
+  playerId?: number,
+): Promise<{ success: boolean; message?: string }> {
+  return new Promise((resolve) => {
+    if (!socket.connected) {
+      resolve({ success: true });
+      return;
+    }
+    socket.emit(
+      "room.leave",
+      { code: code.trim().toUpperCase(), player_id: playerId },
+      (response: unknown) => {
+        resolve(
+          (response as { success: boolean; message?: string }) ?? {
+            success: true,
+          },
+        );
+      },
+    );
+  });
+}
+
 export function associatePlayerSocket(
   playerId: number,
   roomCode?: string,
@@ -63,4 +86,74 @@ export function associatePlayerSocket(
       },
     );
   });
+}
+
+export function syncSocketRoom(
+  code: string,
+  playerId?: number,
+): Promise<{ success: boolean; data?: unknown; message?: string }> {
+  return new Promise((resolve) => {
+    const doEmit = () => {
+      socket.emit(
+        "room.sync",
+        { code: code.trim().toUpperCase(), player_id: playerId },
+        (response: unknown) => {
+          resolve(
+            (response as { success: boolean; data?: unknown; message?: string }) ?? {
+              success: true,
+            },
+          );
+        },
+      );
+    };
+
+    if (socket.connected) {
+      doEmit();
+    } else {
+      socket.connect();
+      socket.once("connect", () => {
+        doEmit();
+      });
+    }
+  });
+}
+
+export function setPlayerRoleSocket(
+  code: string,
+  playerId: number,
+  role: string,
+): void {
+  if (socket.connected) {
+    socket.emit("room.set_role", {
+      code: code.trim().toUpperCase(),
+      player_id: playerId,
+      role,
+    });
+  }
+}
+
+export function setPlayerReadySocket(
+  code: string,
+  playerId: number,
+  ready: boolean,
+): void {
+  if (socket.connected) {
+    socket.emit("room.set_ready", {
+      code: code.trim().toUpperCase(),
+      player_id: playerId,
+      ready,
+    });
+  }
+}
+
+export function updateRoomSettingsSocket(
+  code: string,
+  settings: { category?: string; difficulty?: string; max_players?: number },
+): void {
+  if (socket.connected) {
+    socket.emit("room.update_settings", {
+      code: code.trim().toUpperCase(),
+      ...settings,
+    });
+  }
 }

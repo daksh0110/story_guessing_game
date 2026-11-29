@@ -19,3 +19,7 @@ export function getCurrentPlayerId(): string {
 export function setCurrentPlayerId(id: string | number): void {
   writeStoredText(PLAYER_ID_STORAGE_KEY, String(id), window.sessionStorage);
 }
+
+export function clearCurrentPlayerId(): void {
+  window.sessionStorage.removeItem(PLAYER_ID_STORAGE_KEY);
+}

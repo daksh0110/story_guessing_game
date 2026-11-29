@@ -12,7 +12,7 @@ type TeamPanelProps = {
 
 const TEAM_DETAILS: Record<Team, { title: string; description: string; accentClass: string }> = {
   artists: {
-    title: "Artists",
+    title: "Drawers",
     description: "Each draws one secret scene card.",
     accentClass: "bg-coral",
   },

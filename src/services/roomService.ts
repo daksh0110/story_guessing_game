@@ -9,11 +9,23 @@ import type { Stroke } from "@/types/drawing";
 import type { Player, Room, RoomSettings, Team } from "@/types/game";
 import { getStartBlocker } from "@/utils/lobbyRules";
 import { normalizeRoomCode } from "@/utils/validation";
-import { getCurrentPlayerId, setCurrentPlayerId } from "@/services/identity";
+import {
+  getCurrentPlayerId,
+  setCurrentPlayerId,
+  clearCurrentPlayerId,
+} from "@/services/identity";
+import { readStoredText } from "@/utils/storage";
 import { clearDrawingLog } from "@/services/drawingChannel";
+import {
+  setPlayerRoleSocket,
+  setPlayerReadySocket,
+  updateRoomSettingsSocket,
+  syncSocketRoom,
+  leaveSocketRoom,
+} from "@/utils/socket";
 import type { RoomData, PlayerData } from "@/types/api";
 
-export { getCurrentPlayerId, setCurrentPlayerId };
+export { getCurrentPlayerId, setCurrentPlayerId, clearCurrentPlayerId };
 
 /**
  * Pure in-memory room store.
@@ -101,8 +113,32 @@ function requireRoom(rooms: RoomMap, code: string): Room {
   return room;
 }
 
+function cloneRoom(room: Room): Room {
+  return {
+    ...room,
+    settings: { ...room.settings },
+    players: room.players.map((p) => ({ ...p })),
+    scenes: { ...room.scenes },
+    drawings: { ...room.drawings },
+  };
+}
+
 function requireCurrentPlayer(room: Room): Player {
-  const player = room.players.find((p) => p.id === getCurrentPlayerId());
+  const storedId = getCurrentPlayerId();
+  let player = room.players.find((p) => p.id === storedId);
+
+  if (!player) {
+    const storedUsername = readStoredText("storyframes:username");
+    if (storedUsername) {
+      player = room.players.find(
+        (p) =>
+          p.name.trim().toLowerCase() === storedUsername.trim().toLowerCase(),
+      );
+      if (player) {
+        setCurrentPlayerId(player.id);
+      }
+    }
+  }
 
   if (!player) {
     throw new RoomServiceError("You are not in this lobby.");
@@ -112,7 +148,8 @@ function requireCurrentPlayer(room: Room): Player {
 }
 
 function requireHost(room: Room) {
-  if (room.hostId !== getCurrentPlayerId()) {
+  const current = requireCurrentPlayer(room);
+  if (room.hostId !== current.id) {
     throw new RoomServiceError("Only the host can do that.");
   }
 }
@@ -120,13 +157,15 @@ function requireHost(room: Room) {
 /** The mutator returns `false` when nothing changed, which skips the save. */
 function mutateRoom(code: string, mutate: (room: Room) => boolean | void) {
   const rooms = loadRooms();
-  const room = requireRoom(rooms, code);
+  const rawRoom = requireRoom(rooms, code);
+  const room = cloneRoom(rawRoom);
 
   if (mutate(room) === false) {
     return;
   }
 
-  saveRooms(rooms);
+  rooms[normalizeRoomCode(code)] = room;
+  saveRooms({ ...rooms });
 }
 
 export async function createRoom(
@@ -200,11 +239,26 @@ export function syncRoomFromBackend(
   const players: Player[] = (roomData.players || []).map((p, idx) => {
     const pId = String(p.id);
     const existingP = existingRoom?.players.find((ep) => ep.id === pId);
+    const rawRole = (p as any).role;
+    let team: Team;
+    if (rawRole === "artists" || rawRole === "drawer" || rawRole === "artist") {
+      team = "artists";
+    } else if (rawRole === "guessers" || rawRole === "guesser") {
+      team = "guessers";
+    } else {
+      team = existingP?.team ?? (idx % 2 === 0 ? "artists" : "guessers");
+    }
+
+    const ready =
+      typeof (p as any).ready === "boolean"
+        ? (p as any).ready
+        : existingP?.ready ?? false;
+
     return {
       id: pId,
       name: p.name,
-      team: existingP?.team ?? (idx % 2 === 0 ? "artists" : "guessers"),
-      ready: existingP?.ready ?? false,
+      team,
+      ready,
       joinedAt: p.created_at ? Date.parse(p.created_at) : Date.now(),
     };
   });
@@ -227,6 +281,7 @@ export function syncRoomFromBackend(
 
   rooms[normalized] = room;
   saveRooms(rooms);
+  notifySubscribers()
 
   if (currentPlayer) {
     setCurrentPlayerId(currentPlayer.id);
@@ -278,20 +333,124 @@ export function subscribeToRooms(callback: Subscriber): () => void {
 }
 
 export async function setReady(code: string): Promise<void> {
+  let newReady = false;
+  let activePlayerId: string | undefined;
+
   mutateRoom(code, (room) => {
     const player = requireCurrentPlayer(room);
     player.ready = !player.ready;
+    newReady = player.ready;
+    activePlayerId = player.id;
   });
+
+  const numId =
+    activePlayerId && !isNaN(Number(activePlayerId))
+      ? Number(activePlayerId)
+      : undefined;
+
+  if (numId !== undefined) {
+    setPlayerReadySocket(code, numId, newReady);
+
+    const backendUrl =
+      import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+    fetch(
+      `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/ready`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ready: newReady }),
+      },
+    ).catch((err) => {
+      console.warn("Could not sync ready state to backend:", err);
+    });
+  }
 }
 
 export async function setTeam(code: string, team: Team): Promise<void> {
+  let activePlayerId: string | undefined;
+
   mutateRoom(code, (room) => {
-    if (room.status !== "lobby") {
+    if (room.status !== "lobby" && room.status !== "gallery") {
       throw new RoomServiceError("Teams are locked while a round is running.");
     }
 
-    requireCurrentPlayer(room).team = team;
+    const player = requireCurrentPlayer(room);
+    if (player.ready) {
+      throw new RoomServiceError(
+        "Cannot switch teams while marked ready. Please unready first.",
+      );
+    }
+    player.team = team;
+    activePlayerId = player.id;
   });
+
+  const numId =
+    activePlayerId && !isNaN(Number(activePlayerId))
+      ? Number(activePlayerId)
+      : undefined;
+
+  if (numId !== undefined) {
+    setPlayerRoleSocket(code, numId, team);
+
+    const backendUrl =
+      import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+    fetch(
+      `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/role`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ role: team }),
+      },
+    ).catch((err) => {
+      console.warn("Could not sync role to backend:", err);
+    });
+  }
+}
+
+export async function updateRoomSettings(
+  code: string,
+  settings: Partial<RoomSettings>,
+): Promise<Room | null> {
+  mutateRoom(code, (room) => {
+    requireHost(room);
+    if (settings.category) room.settings.category = settings.category;
+    if (settings.difficulty) room.settings.difficulty = settings.difficulty;
+    if (settings.maxPlayers) room.settings.maxPlayers = settings.maxPlayers;
+  });
+
+  const payload: Record<string, unknown> = {};
+  if (settings.category) payload.category = settings.category;
+  if (settings.difficulty) payload.difficulty = settings.difficulty.toLowerCase();
+  if (settings.maxPlayers) payload.max_players = settings.maxPlayers;
+
+  updateRoomSettingsSocket(code, payload);
+
+  const backendUrl =
+    import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+  try {
+    const res = await fetch(`${backendUrl}/rooms/${encodeURIComponent(code)}/settings`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        return syncRoomFromBackend(json.data);
+      }
+    }
+  } catch (err) {
+    console.warn("Could not sync settings to backend:", err);
+  }
+
+  return getRoom(code);
+}
+
+export async function syncRoomNow(code: string): Promise<Room | null> {
+  const playerId = getCurrentPlayerId();
+  const numId = playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
+  syncSocketRoom(code, numId).catch(() => {});
+  return refreshRoomFromBackend(code);
 }
 
 export async function startGame(code: string): Promise<void> {
@@ -397,21 +556,45 @@ export async function resetLobby(code: string): Promise<void> {
 }
 
 export async function leaveRoom(code: string): Promise<void> {
+  const playerId = getCurrentPlayerId();
+  const numId =
+    playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
+
+  // 1. Notify socket server to leave room and broadcast
+  if (numId) {
+    leaveSocketRoom(code, numId).catch(() => {});
+  }
+
+  // 2. Call backend leave endpoint
+  if (numId) {
+    try {
+      const backendUrl =
+        import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+      await fetch(`${backendUrl}/rooms/${encodeURIComponent(code)}/leave`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ player_id: numId }),
+      });
+    } catch (err) {
+      console.warn("Could not call leave endpoint on backend:", err);
+    }
+  }
+
+  // 3. Update local rooms
   const rooms = loadRooms();
   const room = rooms[normalizeRoomCode(code)];
 
-  if (!room) {
-    return;
+  if (room) {
+    room.players = room.players.filter((p) => p.id !== playerId);
+
+    if (room.players.length === 0) {
+      delete rooms[room.code];
+    } else if (room.hostId === playerId) {
+      room.hostId = room.players[0].id;
+    }
+
+    saveRooms(rooms);
   }
 
-  const playerId = getCurrentPlayerId();
-  room.players = room.players.filter((p) => p.id !== playerId);
-
-  if (room.players.length === 0) {
-    delete rooms[room.code];
-  } else if (room.hostId === playerId) {
-    room.hostId = room.players[0].id;
-  }
-
-  saveRooms(rooms);
+  clearCurrentPlayerId();
 }

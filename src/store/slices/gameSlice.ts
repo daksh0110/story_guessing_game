@@ -64,6 +64,50 @@ export const gameSlice = createSlice({
         state.currentRoom.players = action.payload;
       }
     },
+    roomSettingsUpdated: (
+      state,
+      action: PayloadAction<{
+        configuration: RoomData["configuration"];
+        players?: PlayerData[];
+      }>,
+    ) => {
+      if (state.currentRoom) {
+        state.currentRoom.configuration = action.payload.configuration;
+        if (action.payload.players) {
+          state.players = action.payload.players;
+          state.currentRoom.players = action.payload.players;
+        }
+      }
+    },
+    playerUpdated: (state, action: PayloadAction<PlayerData>) => {
+      const existingIndex = state.players.findIndex(
+        (p) => p.id === action.payload.id,
+      );
+      if (existingIndex >= 0) {
+        state.players[existingIndex] = {
+          ...state.players[existingIndex],
+          ...action.payload,
+        };
+      } else {
+        state.players.push(action.payload);
+      }
+      if (state.currentRoom) {
+        state.currentRoom.players = state.players;
+      }
+      if (state.currentPlayer?.id === action.payload.id) {
+        state.currentPlayer = {
+          ...state.currentPlayer,
+          ...action.payload,
+        };
+      }
+    },
+    roomSynced: (state, action: PayloadAction<RoomData>) => {
+      state.currentRoom = action.payload;
+      state.players = action.payload.players || [];
+      if (action.payload.current_player) {
+        state.currentPlayer = action.payload.current_player;
+      }
+    },
     clearSession: (state) => {
       state.currentRoom = null;
       state.currentPlayer = null;
@@ -80,6 +124,9 @@ export const {
   playerJoined,
   playerLeft,
   setPlayers,
+  roomSettingsUpdated,
+  playerUpdated,
+  roomSynced,
   clearSession,
 } = gameSlice.actions;
 

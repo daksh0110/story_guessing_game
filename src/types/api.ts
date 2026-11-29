@@ -31,6 +31,8 @@ export interface PlayerData {
   sid?: string | null;
   created_at?: string | null;
   disconnected_at?: string | null;
+  role?: string | null;
+  ready?: boolean;
 }
 
 export interface RoomData {
@@ -45,12 +47,31 @@ export interface CreateRoomRequest {
   player_name: string;
   configuration: RoomConfiguration;
   socket_id?: string | null;
+  role?: string | null;
 }
 
 export interface JoinRoomRequest {
   player_name: string;
   code: string;
   socket_id?: string | null;
+  role?: string | null;
+}
+
+export interface UpdateSettingsRequest {
+  category?: string;
+  difficulty?: string;
+  max_players?: number;
+}
+
+export interface UpdatePlayerRoleRequest {
+  player_id: number;
+  role: string;
+  ready?: boolean;
+}
+
+export interface UpdatePlayerReadyRequest {
+  player_id: number;
+  ready: boolean;
 }
 
 export interface CreatePlayerRequest {
