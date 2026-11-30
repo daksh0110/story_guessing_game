@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { useJoinRoomMutation } from "@/services/api/roomApi";
-import { syncRoomFromBackend } from "@/services/roomService";
+import { syncRoomFromBackend, setTeam } from "@/services/roomService";
 import { useAppDispatch } from "@/store";
 import { setRoom } from "@/store/slices/gameSlice";
 import { getSocketId, joinSocketRoom } from "@/utils/socket";
@@ -13,15 +13,20 @@ import {
 } from "@/utils/validation";
 import { getErrorMessage } from "@/utils/errors";
 import { ROOM_CODE_LENGTH } from "@/constants/game";
+import type { Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import TextField from "@/components/ui/TextField";
+import OptionGroup from "@/components/ui/OptionGroup";
 import StatusCard from "@/components/layout/StatusCard";
 
 type JoinLobbyScreenProps = {
   /** Prefilled when the page is opened from an invite link. */
   initialCode?: string;
 };
+
+const ROLE_OPTIONS: readonly Team[] = ["artists", "guessers"];
+const ROLE_LABELS: Record<Team, string> = { artists: "Drawer", guessers: "Guesser" };
 
 export default function JoinLobbyScreen({
   initialCode = "",
@@ -31,6 +36,7 @@ export default function JoinLobbyScreen({
   const [joinRoomMutation, { isLoading: submitting }] = useJoinRoomMutation();
 
   const [code, setCode] = useState(initialCode);
+  const [role, setRole] = useState<Team>("guessers");
   const [error, setError] = useState<string | null>(null);
 
   if (!isValidUsername(username)) {
@@ -59,10 +65,12 @@ export default function JoinLobbyScreen({
         code: normalizeRoomCode(code),
         player_name: username,
         socket_id: getSocketId(),
+        role,
       }).unwrap();
 
       if (response.success && response.data) {
         syncRoomFromBackend(response.data, response.data.current_player);
+        setTeam(response.data.code, role).catch(() => {});
         dispatch(setRoom(response.data));
         joinSocketRoom(response.data.code, response.data.current_player?.id);
         navigateTo(`/lobby/${response.data.code}`);
@@ -100,6 +108,14 @@ export default function JoinLobbyScreen({
               setError(null);
             }}
             className="text-center font-display text-3xl font-bold uppercase tracking-[0.3em]"
+          />
+
+          <OptionGroup
+            label="Preferred role"
+            options={ROLE_OPTIONS}
+            value={role}
+            formatOption={(r) => ROLE_LABELS[r]}
+            onChange={(r) => setRole(r)}
           />
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">

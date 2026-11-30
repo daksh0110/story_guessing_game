@@ -17,6 +17,10 @@ import DrawingCanvas from "@/components/ui/drawing/DrawingCanvas";
 import CountdownTimer from "@/components/game/CountdownTimer";
 import DrawingTile from "@/components/game/DrawingTile";
 import ScenePromptCard from "@/components/game/ScenePromptCard";
+import SyncRoomButton from "@/components/game/SyncRoomButton";
+import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import Icon from "@/components/ui/Icon";
+import settingsIcon from "@/assets/svgs/icon-settings.svg";
 
 type DrawingScreenProps = {
   room: Room;
@@ -24,6 +28,7 @@ type DrawingScreenProps = {
 
 export default function DrawingScreen({ room }: DrawingScreenProps) {
   const playerId = getCurrentPlayerId();
+  const isHost = room.hostId === playerId;
   const me = room.players.find((player) => player.id === playerId);
   const isArtist = me?.team === "artists";
   const submitted = room.drawings[playerId] !== undefined;
@@ -38,6 +43,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
 
   const strokesRef = useRef<Stroke[]>([]);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Prefer the submitted strokes. Until then, show whatever the log says so far.
   const strokesFor = (id: string): Stroke[] | undefined => {
@@ -103,6 +109,20 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
 
         <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-center">
+          <div className="flex items-center gap-2">
+            <SyncRoomButton code={room.code} compact />
+            {isHost && (
+              <Button
+                variant="ghost"
+                className="px-2.5 py-1 text-xs"
+                onClick={() => setIsSettingsOpen(true)}
+                title="Room settings"
+              >
+                <Icon src={settingsIcon} alt="" className="h-3.5 w-3.5" />
+                <span>Settings</span>
+              </Button>
+            )}
+          </div>
           <CountdownTimer seconds={secondsLeft} />
           <p className="text-sm font-semibold text-muted">
             {submittedCount} / {artists.length} drawn
@@ -188,6 +208,13 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
           </div>
         </section>
       )}
+      <LobbySettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        roomCode={room.code}
+        settings={room.settings}
+        isHost={isHost}
+      />
     </div>
   );
 }

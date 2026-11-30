@@ -1,11 +1,16 @@
 import { useCallback, useState } from "react";
 import type { Room } from "@/types/game";
-import { getCurrentPlayerId, resetLobby } from "@/services/roomService";
+import { getCurrentPlayerId, resetLobby, setTeam, leaveRoom } from "@/services/roomService";
+import { navigateTo } from "@/hooks/useHashRoute";
 import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import DrawingLightbox, { type LightboxDrawing } from "@/components/game/DrawingLightbox";
 import DrawingTile from "@/components/game/DrawingTile";
+import SyncRoomButton from "@/components/game/SyncRoomButton";
+import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import Icon from "@/components/ui/Icon";
+import settingsIcon from "@/assets/svgs/icon-settings.svg";
 
 type GalleryScreenProps = {
   room: Room;
@@ -14,10 +19,12 @@ type GalleryScreenProps = {
 export default function GalleryScreen({ room }: GalleryScreenProps) {
   const playerId = getCurrentPlayerId();
   const isHost = room.hostId === playerId;
+  const me = room.players.find((player) => player.id === playerId);
   const artists = room.players.filter((player) => player.team === "artists");
   const [focused, setFocused] = useState<LightboxDrawing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const closeLightbox = useCallback(() => setFocused(null), []);
 
@@ -33,15 +40,78 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
     }
   };
 
+  const handleRoleChange = async (team: "artists" | "guessers") => {
+    try {
+      await setTeam(room.code, team);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <Card className="space-y-2">
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">The comic is in!</h1>
-        <p className="text-muted">
-          Every scene card is revealed. Tap a drawing to see it up close, then compare
-          it with the story you guessed.
-        </p>
+      <Card className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-display text-3xl font-bold sm:text-4xl">The comic is in!</h1>
+            <p className="text-muted">
+              Every scene card is revealed. Tap a drawing to see it up close, then compare
+              it with the story you guessed.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <SyncRoomButton code={room.code} />
+            <Button
+              variant="ghost"
+              className="px-3.5 py-2 text-sm"
+              onClick={() => setIsSettingsOpen(true)}
+            >
+              <Icon src={settingsIcon} alt="" className="h-4 w-4" />
+              <span>{isHost ? "Lobby settings" : "Settings"}</span>
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
+          <span className="rounded-full bg-sun px-3 py-1">{room.settings.category}</span>
+          <span className="rounded-full bg-paper px-3 py-1">{room.settings.difficulty}</span>
+          <span className="rounded-full bg-paper px-3 py-1">
+            {room.players.length} / {room.settings.maxPlayers} players
+          </span>
+        </div>
       </Card>
+
+      {/* In-between game: players can choose drawer or guesser for the next round */}
+      {me && (
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-display text-base font-semibold">Your role for the next round</h3>
+            <p className="text-xs text-muted">
+              Switch between Drawer and Guesser before the next round begins.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant={me.team === "artists" ? "primary" : "ghost"}
+              className="px-4 py-2 text-sm"
+              disabled={me.ready || busy}
+              onClick={() => handleRoleChange("artists")}
+            >
+              Drawer
+            </Button>
+            <Button
+              variant={me.team === "guessers" ? "secondary" : "ghost"}
+              className="px-4 py-2 text-sm"
+              disabled={me.ready || busy}
+              onClick={() => handleRoleChange("guessers")}
+            >
+              Guesser
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {artists.map((artist) => {
@@ -74,14 +144,39 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
           </p>
         )}
 
-        {isHost && (
-          <Button onClick={playAgain} disabled={busy}>
-            Play another round
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="ghost"
+            onClick={async () => {
+              await leaveRoom(room.code);
+              navigateTo("/");
+            }}
+          >
+            Leave room
           </Button>
-        )}
+
+          {isHost && (
+            <>
+              <Button variant="ghost" onClick={() => setIsSettingsOpen(true)}>
+                Change lobby settings
+              </Button>
+              <Button onClick={playAgain} disabled={busy}>
+                Play another round
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       <DrawingLightbox drawing={focused} onClose={closeLightbox} />
+
+      <LobbySettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        roomCode={room.code}
+        settings={room.settings}
+        isHost={isHost}
+      />
     </div>
   );
 }

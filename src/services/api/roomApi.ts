@@ -4,6 +4,7 @@ import type {
   CreateRoomRequest,
   JoinRoomRequest,
   RoomData,
+  UpdateSettingsRequest,
 } from "@/types/api";
 
 export const roomApi = apiSlice.injectEndpoints({
@@ -30,6 +31,42 @@ export const roomApi = apiSlice.injectEndpoints({
       query: (code) => `/rooms/${encodeURIComponent(code)}`,
       providesTags: (_result, _error, code) => [{ type: "Room", id: code }],
     }),
+
+    updateSettings: builder.mutation<
+      ApiResponse<RoomData>,
+      { code: string; settings: UpdateSettingsRequest }
+    >({
+      query: ({ code, settings }) => ({
+        url: `/rooms/${encodeURIComponent(code)}/settings`,
+        method: "PATCH",
+        body: settings,
+      }),
+      invalidatesTags: (_result, _error, { code }) => [{ type: "Room", id: code }],
+    }),
+
+    updatePlayerRole: builder.mutation<
+      ApiResponse<RoomData>,
+      { code: string; playerId: number; role: string; ready?: boolean }
+    >({
+      query: ({ code, playerId, role, ready }) => ({
+        url: `/rooms/${encodeURIComponent(code)}/players/${playerId}/role`,
+        method: "PATCH",
+        body: { role, ready },
+      }),
+      invalidatesTags: (_result, _error, { code }) => [{ type: "Room", id: code }],
+    }),
+
+    updatePlayerReady: builder.mutation<
+      ApiResponse<RoomData>,
+      { code: string; playerId: number; ready: boolean }
+    >({
+      query: ({ code, playerId, ready }) => ({
+        url: `/rooms/${encodeURIComponent(code)}/players/${playerId}/ready`,
+        method: "PATCH",
+        body: { ready },
+      }),
+      invalidatesTags: (_result, _error, { code }) => [{ type: "Room", id: code }],
+    }),
   }),
 });
 
@@ -37,4 +74,7 @@ export const {
   useCreateRoomMutation,
   useJoinRoomMutation,
   useGetRoomQuery,
+  useUpdateSettingsMutation,
+  useUpdatePlayerRoleMutation,
+  useUpdatePlayerReadyMutation,
 } = roomApi;

@@ -9,11 +9,15 @@ import { getSocketId, joinSocketRoom } from "@/utils/socket";
 import { isValidUsername } from "@/utils/validation";
 import { getErrorMessage } from "@/utils/errors";
 import { CATEGORIES, DIFFICULTIES, MAX_PLAYER_OPTIONS } from "@/constants/game";
-import type { Category, Difficulty } from "@/types/game";
+import type { Category, Difficulty, Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import OptionGroup from "@/components/ui/OptionGroup";
 import StatusCard from "@/components/layout/StatusCard";
+import clsx from "clsx";
+
+const ROLE_OPTIONS: readonly Team[] = ["artists", "guessers"];
+const ROLE_LABELS: Record<Team, string> = { artists: "Drawer", guessers: "Guesser" };
 
 export default function CreateLobbyScreen() {
   const { username } = useSession();
@@ -24,6 +28,7 @@ export default function CreateLobbyScreen() {
   const [category, setCategory] = useState<Category>("Comedy");
   const [difficulty, setDifficulty] = useState<Difficulty>("Medium");
   const [maxPlayers, setMaxPlayers] = useState(MAX_PLAYER_OPTIONS[1]);
+  const [role, setRole] = useState<Team>("artists");
   const [error, setError] = useState<string | null>(null);
 
   if (!isValidUsername(username)) {
@@ -50,7 +55,9 @@ export default function CreateLobbyScreen() {
           max_players: maxPlayers,
         },
         socket_id: getSocketId(),
+        role,
       }).unwrap();
+      console.log(response);
 
       if (response.success && response.data) {
         syncRoomFromBackend(response.data, response.data.current_player);
@@ -66,9 +73,16 @@ export default function CreateLobbyScreen() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className={clsx("mx-auto", "max-w-2xl", "space-y-6")}>
       <div>
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">
+        <h1
+          className={clsx(
+            "font-display",
+            "text-3xl",
+            "font-bold",
+            "sm:text-4xl",
+          )}
+        >
           Create a lobby
         </h1>
         <p className="text-muted">
@@ -79,14 +93,28 @@ export default function CreateLobbyScreen() {
       <Card>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <label htmlFor="category" className="block text-sm font-semibold">
+            <label
+              htmlFor="category"
+              className={clsx("block", "text-sm", "font-semibold")}
+            >
               Story category
             </label>
             <select
               id="category"
               value={category}
               onChange={(event) => setCategory(event.target.value as Category)}
-              className="w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3 text-lg outline-none focus:border-teal"
+              className={clsx(
+                "w-full",
+                "rounded-2xl",
+                "border-2",
+                "border-ink/15",
+                "bg-white",
+                "px-4",
+                "py-3",
+                "text-lg",
+                "outline-none",
+                "focus:border-teal",
+              )}
             >
               {CATEGORIES.map((option) => (
                 <option key={option} value={option}>
@@ -100,23 +128,40 @@ export default function CreateLobbyScreen() {
             label="Difficulty"
             options={DIFFICULTIES}
             value={difficulty}
-            onChange={setDifficulty}
+            onChange={(val) => setDifficulty(val)}
           />
 
           <OptionGroup
             label="Max players"
             options={MAX_PLAYER_OPTIONS}
             value={maxPlayers}
-            onChange={setMaxPlayers}
+            formatOption={(num) => `${num} players`}
+            onChange={(val) => setMaxPlayers(val)}
+          />
+
+          <OptionGroup
+            label="Your starting role"
+            options={ROLE_OPTIONS}
+            value={role}
+            formatOption={(r) => ROLE_LABELS[r]}
+            onChange={(val) => setRole(val)}
           />
 
           {error && (
-            <p role="alert" className="font-medium text-coral-dark">
+            <p role="alert" className={clsx("font-medium", "text-coral-dark")}>
               {error}
             </p>
           )}
 
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <div
+            className={clsx(
+              "flex",
+              "flex-col-reverse",
+              "gap-3",
+              "sm:flex-row",
+              "sm:justify-between",
+            )}
+          >
             <Button variant="ghost" onClick={() => navigateTo("/")}>
               Back
             </Button>

@@ -4,6 +4,7 @@ import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import {
   getCurrentPlayerId,
+  setCurrentPlayerId,
   leaveRoom,
   setReady,
   setTeam,
@@ -13,32 +14,65 @@ import { getStartBlocker } from "@/utils/lobbyRules";
 import { getErrorMessage } from "@/utils/errors";
 import { isValidUsername } from "@/utils/validation";
 import { socket, joinSocketRoom } from "@/utils/socket";
-import type { Team } from "@/types/game";
+import type { Player, Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import OptionGroup from "@/components/ui/OptionGroup";
 import StatusCard from "@/components/layout/StatusCard";
 import RoomCodeBadge from "@/components/game/RoomCodeBadge";
 import TeamPanel from "@/components/game/TeamPanel";
+import SyncRoomButton from "@/components/game/SyncRoomButton";
+import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import Icon from "@/components/ui/Icon";
+import settingsIcon from "@/assets/svgs/icon-settings.svg";
+import { useAppDispatch } from "@/store";
+import { clearSession } from "@/store/slices/gameSlice";
+import clsx from "clsx";
 
 type LobbyScreenProps = {
   code: string;
 };
 
 const TEAM_OPTIONS: readonly Team[] = ["artists", "guessers"];
-const TEAM_LABELS: Record<Team, string> = { artists: "Artist", guessers: "Guesser" };
+const TEAM_LABELS: Record<Team, string> = {
+  artists: "Drawer",
+  guessers: "Guesser",
+};
 
 export default function LobbyScreen({ code }: LobbyScreenProps) {
   const room = useRoom(code);
   const { username } = useSession();
+  const dispatch = useAppDispatch();
   const playerId = getCurrentPlayerId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  const me: Player | undefined =
+    room?.players?.find((player) => player.id === playerId) ||
+    room?.players?.find(
+      (player) =>
+        Boolean(username) &&
+        player.name.trim().toLowerCase() === username.trim().toLowerCase(),
+    );
+
+  // Sync player ID if matched by username or recovered from room
+  useEffect(() => {
+    if (me && me.id !== playerId) {
+      setCurrentPlayerId(me.id);
+    }
+  }, [me, playerId]);
+
+  // useEffect(() => {
+  //   console.log(me);
+  // }, [me]);
 
   // Automatically join this client's socket to the room channel for live updates
   useEffect(() => {
     if (!code) return;
-    const numId = playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
+    const resolvedId = me?.id || playerId;
+    const numId =
+      resolvedId && !isNaN(Number(resolvedId)) ? Number(resolvedId) : undefined;
     joinSocketRoom(code, numId);
 
     const handleConnect = () => {
@@ -49,7 +83,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
     return () => {
       socket.off("connect", handleConnect);
     };
-  }, [code, playerId]);
+  }, [code, me?.id, playerId]);
 
   // Everyone moves into the game once the host starts it.
   useEffect(() => {
@@ -69,18 +103,12 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
         description={`No lobby is open with the code ${code}. Check the code and try again.`}
       >
         <Button onClick={() => navigateTo("/join")}>Enter a code</Button>
-        <Button variant="ghost" onClick={() => navigateTo("/")}>Home</Button>
+        <Button variant="ghost" onClick={() => navigateTo("/")}>
+          Home
+        </Button>
       </StatusCard>
     );
   }
-
-  const me =
-    room.players.find((player) => player.id === playerId) ||
-    room.players.find(
-      (player) =>
-        Boolean(username) &&
-        player.name.trim().toLowerCase() === username.trim().toLowerCase(),
-    );
 
   if (!me) {
     return (
@@ -88,7 +116,10 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
         title="You're not in this lobby yet"
         description="Join with your name to take a seat."
       >
-        <Button variant="secondary" onClick={() => navigateTo(`/join/${room.code}`)}>
+        <Button
+          variant="secondary"
+          onClick={() => navigateTo(`/join/${room.code}`)}
+        >
           Join lobby {room.code}
         </Button>
       </StatusCard>
@@ -97,7 +128,10 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
 
   if (!isValidUsername(username)) {
     return (
-      <StatusCard title="Add your name first" description="Choose a display name on the home page.">
+      <StatusCard
+        title="Add your name first"
+        description="Choose a display name on the home page."
+      >
         <Button onClick={() => navigateTo("/")}>Go to home</Button>
       </StatusCard>
     );
@@ -122,20 +156,65 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
   };
 
   const handleLeave = async () => {
-    await leaveRoom(room.code);
-    navigateTo("/");
+    setBusy(true);
+    try {
+      await leaveRoom(room.code);
+      dispatch(clearSession());
+    } finally {
+      navigateTo("/");
+    }
   };
-
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div
+      className={clsx("grid", "gap-6", "lg:grid-cols-[minmax(0,1fr)_320px]")}
+    >
       <div className="space-y-6">
         <Card className="space-y-5">
-          <RoomCodeBadge code={room.code} />
+          <div
+            className={clsx(
+              "flex",
+              "flex-col",
+              "gap-3",
+              "sm:flex-row",
+              "sm:items-center",
+              "sm:justify-between",
+            )}
+          >
+            <RoomCodeBadge code={room.code} />
+            <div className={clsx("flex", "flex-wrap", "items-center", "gap-2")}>
+              <SyncRoomButton code={room.code} />
+              <Button
+                variant="ghost"
+                className={clsx("px-3.5", "py-2", "text-sm")}
+                onClick={() => setIsSettingsOpen(true)}
+              >
+                <Icon
+                  src={settingsIcon}
+                  alt=""
+                  className={clsx("h-4", "w-4")}
+                />
+                <span>{isHost ? "Edit settings" : "Settings"}</span>
+              </Button>
+            </div>
+          </div>
 
-          <div className="flex flex-wrap gap-2 text-sm font-semibold">
-            <span className="rounded-full bg-sun px-3 py-1">{room.settings.category}</span>
-            <span className="rounded-full bg-paper px-3 py-1">{room.settings.difficulty}</span>
-            <span className="rounded-full bg-paper px-3 py-1">
+          <div
+            className={clsx(
+              "flex",
+              "flex-wrap",
+              "items-center",
+              "gap-2",
+              "text-sm",
+              "font-semibold",
+            )}
+          >
+            <span className={clsx("rounded-full", "bg-sun", "px-3", "py-1")}>
+              {room.settings.category}
+            </span>
+            <span className={clsx("rounded-full", "bg-paper", "px-3", "py-1")}>
+              {room.settings.difficulty}
+            </span>
+            <span className={clsx("rounded-full", "bg-paper", "px-3", "py-1")}>
               {room.players.length} / {room.settings.maxPlayers} players
             </span>
           </div>
@@ -143,11 +222,16 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
 
         <Card className="space-y-4">
           <div>
-            <h2 className="font-display text-xl font-semibold">Teams</h2>
-            <p className="text-sm text-muted">Pick a side. Artists draw while guessers watch.</p>
+            <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
+              Roles & Teams
+            </h2>
+            <p className={clsx("text-sm", "text-muted")}>
+              Choose between Drawer or Guesser. Drawers draw secret scenes while
+              guessers solve the comic.
+            </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={clsx("grid", "gap-4", "sm:grid-cols-2")}>
             <TeamPanel
               team="artists"
               players={artists}
@@ -167,12 +251,18 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
       <aside className="space-y-6">
         <Card className="space-y-5">
           <OptionGroup
-            label="Your team"
+            label="Your role"
             options={TEAM_OPTIONS}
             value={me.team}
             formatOption={(team) => TEAM_LABELS[team]}
+            disabled={me.ready || busy}
             onChange={(team) => runAction(() => setTeam(room.code, team))}
           />
+          {me.ready && (
+            <p className={clsx("text-xs", "text-muted")}>
+              Unready to switch your role.
+            </p>
+          )}
 
           <Button
             block
@@ -187,8 +277,10 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
         {isHost && (
           <Card className="space-y-4">
             <div>
-              <h2 className="font-display text-xl font-semibold">Host controls</h2>
-              <p className="text-sm text-muted">
+              <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
+                Host controls
+              </h2>
+              <p className={clsx("text-sm", "text-muted")}>
                 {startBlocker ?? "Everything is set. Start when you're ready."}
               </p>
             </div>
@@ -204,7 +296,17 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
         )}
 
         {error && (
-          <p role="alert" className="rounded-2xl bg-coral/10 px-4 py-3 font-medium text-coral-dark">
+          <p
+            role="alert"
+            className={clsx(
+              "rounded-2xl",
+              "bg-coral/10",
+              "px-4",
+              "py-3",
+              "font-medium",
+              "text-coral-dark",
+            )}
+          >
             {error}
           </p>
         )}
@@ -213,6 +315,15 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
           Leave lobby
         </Button>
       </aside>
+
+      <LobbySettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        roomCode={room.code}
+        settings={room.settings}
+        isHost={isHost}
+        playerData={me}
+      />
     </div>
   );
 }
