@@ -1,3 +1,5 @@
+import type { RoomStatus } from "./game";
+
 export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;
@@ -41,6 +43,7 @@ export interface RoomData {
   configuration: RoomConfiguration;
   players: PlayerData[];
   current_player?: PlayerData | null;
+  status?:RoomStatus
 }
 
 export interface CreateRoomRequest {
@@ -86,4 +89,17 @@ export interface AssociateSocketRequest {
   player_id: number;
   socket_id: string;
   room_code?: string | null;
+}
+
+
+export interface StartGamePlayerData {
+  id: number;
+  name?: string;
+  role: "artists" | "guessers" | string;
+}
+export interface StartGameResponse {
+  room_code: string;
+  status: "lobby" | "drawing" | "gallery";
+  round_time: string | number; 
+  players_data: StartGamePlayerData[];
 }

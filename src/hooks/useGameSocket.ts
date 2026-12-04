@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import { socket, joinSocketRoom } from "@/utils/socket";
 import {
+  applyGameStarted,
+  applySceneCard,
   getCurrentPlayerId,
   refreshRoomFromBackend,
   syncRoomFromBackend,
 } from "@/services/roomService";
+import { appendRemoteEvent } from "@/services/drawingChannel";
 import { useAppDispatch } from "@/store";
 import {
   playerJoined,
@@ -15,7 +18,8 @@ import {
   setSocketConnected,
   setSocketId,
 } from "@/store/slices/gameSlice";
-import type { PlayerData, RoomData } from "@/types/api";
+import type { PlayerData, RoomData, StartGameResponse } from "@/types/api";
+import type { DrawingEvent } from "@/types/events";
 
 /**
  * Custom hook to initialize and manage the global Socket.IO connection and room event listeners.
@@ -131,6 +135,23 @@ export function useGameSocket() {
       }
     };
 
+    const handleGameStarted = (data: StartGameResponse) => {
+      if (data?.room_code) {
+        applyGameStarted(data);
+      }
+    };
+
+    const handleSceneCard = (data: { role: string; prompt: string | null }) => {
+      const match = window.location.hash.match(/#\/(?:lobby|game)\/([A-Za-z0-9]+)/);
+      if (match && data?.prompt) {
+        applySceneCard(match[1], data.prompt);
+      }
+    };
+
+    const handleDrawingEvent = (data: DrawingEvent) => {
+      appendRemoteEvent(data);
+    };
+
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
@@ -139,7 +160,9 @@ export function useGameSocket() {
     socket.on("room.settings_updated", handleSettingsUpdated);
     socket.on("room.player_updated", handlePlayerUpdated);
     socket.on("room.synced", handleRoomSynced);
-    // socket.on("room.ready");
+    socket.on("room.game_started", handleGameStarted);
+    socket.on("player.scene_card", handleSceneCard);
+    socket.on("drawing.event", handleDrawingEvent);
     window.addEventListener("hashchange", handleHashChange);
 
     return () => {
@@ -152,6 +175,9 @@ export function useGameSocket() {
       socket.off("room.settings_updated", handleSettingsUpdated);
       socket.off("room.player_updated", handlePlayerUpdated);
       socket.off("room.synced", handleRoomSynced);
+      socket.off("room.game_started", handleGameStarted);
+      socket.off("player.scene_card", handleSceneCard);
+      socket.off("drawing.event", handleDrawingEvent);
       socket.disconnect();
     };
   }, [dispatch]);
