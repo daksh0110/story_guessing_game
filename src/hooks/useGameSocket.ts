@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { socket, joinSocketRoom } from "@/utils/socket";
 import {
   applyGameStarted,
+  applyPhaseChanged,
   applySceneCard,
   getCurrentPlayerId,
   refreshRoomFromBackend,
@@ -18,7 +19,12 @@ import {
   setSocketConnected,
   setSocketId,
 } from "@/store/slices/gameSlice";
-import type { PlayerData, RoomData, StartGameResponse } from "@/types/api";
+import type {
+  PhaseChangedResponse,
+  PlayerData,
+  RoomData,
+  StartGameResponse,
+} from "@/types/api";
 import type { DrawingEvent } from "@/types/events";
 
 /**
@@ -152,6 +158,16 @@ export function useGameSocket() {
       appendRemoteEvent(data);
     };
 
+    const handlePhaseChanged = (data: PhaseChangedResponse) => {
+      if (data?.room_code) {
+        try {
+          applyPhaseChanged(data);
+        } catch {
+          refreshRoomFromBackend(data.room_code);
+        }
+      }
+    };
+
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
@@ -163,6 +179,7 @@ export function useGameSocket() {
     socket.on("room.game_started", handleGameStarted);
     socket.on("player.scene_card", handleSceneCard);
     socket.on("drawing.event", handleDrawingEvent);
+    socket.on("room.phase_changed", handlePhaseChanged);
     window.addEventListener("hashchange", handleHashChange);
 
     return () => {
@@ -178,6 +195,7 @@ export function useGameSocket() {
       socket.off("room.game_started", handleGameStarted);
       socket.off("player.scene_card", handleSceneCard);
       socket.off("drawing.event", handleDrawingEvent);
+      socket.off("room.phase_changed", handlePhaseChanged);
       socket.disconnect();
     };
   }, [dispatch]);

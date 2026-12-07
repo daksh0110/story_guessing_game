@@ -26,6 +26,7 @@ import type {
   PlayerData,
   ApiResponse,
   StartGameResponse,
+  PhaseChangedResponse,
 } from "@/types/api";
 
 export { getCurrentPlayerId, setCurrentPlayerId, clearCurrentPlayerId };
@@ -518,16 +519,31 @@ export function applyGameStarted(data: StartGameResponse): void {
   });
 }
 
+export function applyPhaseChanged(data: PhaseChangedResponse): void {
+  mutateRoom(data.room_code, (room) => {
+    room.status = data.status;
+    room.roundEndsAt =
+      typeof data.round_ends_at === "number"
+        ? data.round_ends_at
+        : Date.parse(data.round_ends_at);
+  });
+}
+
 export async function submitDrawing(
   code: string,
   strokes: Stroke[],
 ): Promise<void> {
+  let activePlayerId: string | undefined;
+
   mutateRoom(code, (room) => {
-    if (room.status !== "drawing" || room.roundEndsAt === null) {
+    if (
+      (room.status !== "drawing" && room.status !== "guessing") ||
+      room.roundEndsAt === null
+    ) {
       throw new RoomServiceError("The drawing phase is over.");
     }
 
-    if (Date.now() > room.roundEndsAt + ROUND_GRACE_MS) {
+    if (room.status === "drawing" && Date.now() > room.roundEndsAt + ROUND_GRACE_MS) {
       throw new RoomServiceError("Time is up.");
     }
 
@@ -542,7 +558,14 @@ export async function submitDrawing(
     }
 
     room.drawings[player.id] = strokes;
+    activePlayerId = player.id;
   });
+
+  if (activePlayerId !== undefined && socket.connected) {
+    socket.emit("drawing.final", {
+      strokes,
+    });
+  }
 }
 
 /**

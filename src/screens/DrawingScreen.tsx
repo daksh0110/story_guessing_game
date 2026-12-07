@@ -70,28 +70,21 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
     }
   }, [room.code]);
 
-  // Artists are submitted automatically when the timer reaches zero. A late
-  // submission that the service rejects is harmless, so the error is ignored here.
+  // Artists are submitted automatically when the phase switches to "guessing"
+  // or when the timer reaches zero.
   useEffect(() => {
     if (!isArtist || submitted || room.roundEndsAt === null) {
       return;
     }
 
-    if (secondsLeft === 0) {
+    if (room.status === "guessing" || secondsLeft === 0) {
       submitDrawing(room.code, strokesRef.current).catch(() => {});
     }
-  }, [isArtist, submitted, room.code, room.roundEndsAt, secondsLeft]);
+  }, [isArtist, submitted, room.code, room.status, room.roundEndsAt, secondsLeft]);
 
-  // Move to the gallery as soon as every artist has submitted.
+  // Fallback: end the round locally only if still in drawing phase after timer + grace.
   useEffect(() => {
-    if (artists.length > 0 && submittedCount === artists.length) {
-      finishRound(room.code).catch(() => {});
-    }
-  }, [artists.length, submittedCount, room.code]);
-
-  // Fallback: end the round after the timer and grace period, even if someone is stuck.
-  useEffect(() => {
-    if (room.roundEndsAt === null) {
+    if (room.roundEndsAt === null || room.status !== "drawing") {
       return;
     }
 
@@ -101,7 +94,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
     }, Math.max(0, delay));
 
     return () => window.clearTimeout(id);
-  }, [room.roundEndsAt, room.code]);
+  }, [room.roundEndsAt, room.status, room.code]);
 
   return (
     <div className="space-y-6">
@@ -134,7 +127,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <Card className="space-y-4">
             <DrawingCanvas
-              readOnly={submitted || timeUp}
+              readOnly={submitted || timeUp || room.status === "guessing"}
               onChange={(strokes) => {
                 strokesRef.current = strokes;
               }}

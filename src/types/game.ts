@@ -16,7 +16,7 @@ export type Category =
   | "Office"
   | "Random Chaos";
 
-export type RoomStatus = "lobby" | "drawing" | "gallery";
+export type RoomStatus = "lobby" | "drawing" | "guessing" | "gallery";
 
 export type RoomSettings = {
   category: Category;

@@ -46,7 +46,7 @@ export default function GameScreen({ code }: GameScreenProps) {
     );
   }
 
-  if (room.status === "drawing") {
+  if (room.status === "drawing" || room.status === "guessing") {
     return <DrawingScreen room={room} />;
   }
 

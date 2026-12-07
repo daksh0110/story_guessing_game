@@ -99,7 +99,13 @@ export interface StartGamePlayerData {
 }
 export interface StartGameResponse {
   room_code: string;
-  status: "lobby" | "drawing" | "gallery";
+  status: "lobby" | "drawing" | "guessing" | "gallery";
   round_time: string | number; 
   players_data: StartGamePlayerData[];
+}
+
+export interface PhaseChangedResponse {
+  room_code: string;
+  status: "lobby" | "drawing" | "guessing" | "gallery";
+  round_ends_at: string | number;
 }
