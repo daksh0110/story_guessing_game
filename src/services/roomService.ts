@@ -27,6 +27,7 @@ import type {
   ApiResponse,
   StartGameResponse,
   PhaseChangedResponse,
+  RoundFinishedResponse,
 } from "@/types/api";
 
 export { getCurrentPlayerId, setCurrentPlayerId, clearCurrentPlayerId };
@@ -526,6 +527,19 @@ export function applyPhaseChanged(data: PhaseChangedResponse): void {
       typeof data.round_ends_at === "number"
         ? data.round_ends_at
         : Date.parse(data.round_ends_at);
+  });
+}
+
+export function applyRoundFinished(data: RoundFinishedResponse): void {
+  mutateRoom(data.room_code, (room) => {
+    room.status = "gallery";
+    room.roundEndsAt = null;
+    room.sentence = data.sentence;
+    room.scenes = { ...room.scenes, ...(data.scenes ?? {}) };
+    if (data.drawings && Object.keys(data.drawings).length > 0) {
+      room.drawings = { ...room.drawings, ...data.drawings };
+    }
+    room.guesses = data.guesses ?? [];
   });
 }
 

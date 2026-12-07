@@ -109,3 +109,16 @@ export interface PhaseChangedResponse {
   status: "lobby" | "drawing" | "guessing" | "gallery";
   round_ends_at: string | number;
 }
+
+export interface RoundFinishedResponse {
+  room_code: string;
+  status: "gallery";
+  sentence: string;
+  scenes: Record<string, string>;
+  drawings: Record<string, any[]>;
+  guesses: Array<{
+    player_id: number;
+    name: string;
+    guess: string;
+  }>;
+}

@@ -9,6 +9,7 @@ import DrawingLightbox, { type LightboxDrawing } from "@/components/game/Drawing
 import DrawingTile from "@/components/game/DrawingTile";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import RoomChat from "@/components/game/RoomChat";
 import Icon from "@/components/ui/Icon";
 import settingsIcon from "@/assets/svgs/icon-settings.svg";
 
@@ -113,6 +114,40 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </Card>
       )}
 
+      {(room.sentence || (room.guesses && room.guesses.length > 0)) && (
+        <Card className="space-y-4">
+          {room.sentence && (
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                The Secret Story
+              </p>
+              <p className="font-display text-xl font-bold text-ink">
+                “{room.sentence}”
+              </p>
+            </div>
+          )}
+
+          {room.guesses && room.guesses.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Submitted Guesses
+              </p>
+              <ul className="space-y-2">
+                {room.guesses.map((g) => (
+                  <li
+                    key={g.player_id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm"
+                  >
+                    <span className="font-semibold text-ink">{g.name}:</span>
+                    <span className="flex-1 text-ink">“{g.guess}”</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Card>
+      )}
+
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {artists.map((artist) => {
           const strokes = room.drawings[artist.id];
@@ -167,6 +202,12 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
           )}
         </div>
       </div>
+
+      <RoomChat
+        roomCode={room.code}
+        roomStatus={room.status}
+        currentPlayer={me}
+      />
 
       <DrawingLightbox drawing={focused} onClose={closeLightbox} />
 

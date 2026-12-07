@@ -1,10 +1,20 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { PlayerData, RoomData } from "@/types/api";
 
+export interface ChatMessage {
+  id: string;
+  kind: "chat" | "system";
+  playerId?: number;
+  senderName?: string;
+  text: string;
+  sentAt: number;
+}
+
 interface GameState {
   currentRoom: RoomData | null;
   currentPlayer: PlayerData | null;
   players: PlayerData[];
+  messages: ChatMessage[];
   socketId: string | null;
   socketConnected: boolean;
 }
@@ -13,6 +23,7 @@ const initialState: GameState = {
   currentRoom: null,
   currentPlayer: null,
   players: [],
+  messages: [],
   socketId: null,
   socketConnected: false,
 };
@@ -108,10 +119,17 @@ export const gameSlice = createSlice({
         state.currentPlayer = action.payload.current_player;
       }
     },
+    addChatMessage: (state, action: PayloadAction<ChatMessage>) => {
+      if (state.messages.some((m) => m.id === action.payload.id)) {
+        return;
+      }
+      state.messages.push(action.payload);
+    },
     clearSession: (state) => {
       state.currentRoom = null;
       state.currentPlayer = null;
       state.players = [];
+      state.messages = [];
     },
   },
 });
@@ -127,6 +145,7 @@ export const {
   roomSettingsUpdated,
   playerUpdated,
   roomSynced,
+  addChatMessage,
   clearSession,
 } = gameSlice.actions;
 

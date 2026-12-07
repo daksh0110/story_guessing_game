@@ -157,3 +157,28 @@ export function updateRoomSettingsSocket(
     });
   }
 }
+
+export function sendChatMessageSocket(
+  code: string,
+  payload: { id: string; player_id?: number; name: string; text: string },
+): void {
+  if (socket.connected) {
+    socket.emit("room.chat_message", {
+      code: code.trim().toUpperCase(),
+      ...payload,
+    });
+  }
+}
+
+export function submitFinalGuessSocket(
+  code: string,
+  guess: string,
+): Promise<{ success: boolean; message?: string }> {
+  if (!socket.connected) {
+    return Promise.resolve({ success: false, message: "Socket not connected" });
+  }
+  return socket.emitWithAck("round.propose_guess", {
+    code: code.trim().toUpperCase(),
+    guess,
+  });
+}
