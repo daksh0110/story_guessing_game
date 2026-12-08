@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Room } from "@/types/game";
-import { getCurrentPlayerId, resetLobby, setTeam, leaveRoom } from "@/services/roomService";
+import { getCurrentPlayerId, startGame, setTeam, leaveRoom } from "@/services/roomService";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
@@ -34,9 +34,10 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
     setError(null);
 
     try {
-      await resetLobby(room.code);
+      await startGame(room.code);
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   };

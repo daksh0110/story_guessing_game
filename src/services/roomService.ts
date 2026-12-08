@@ -501,6 +501,9 @@ export function applyGameStarted(data: StartGameResponse): void {
   mutateRoom(data.room_code, (room) => {
     room.status = data.status;
     room.drawings = {};
+    room.scenes = {};
+    room.sentence = undefined;
+    room.guesses = [];
     room.roundEndsAt =
       typeof data.round_time === "number"
         ? data.round_time
