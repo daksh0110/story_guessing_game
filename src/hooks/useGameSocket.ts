@@ -154,6 +154,12 @@ export function useGameSocket() {
       players?: PlayerData[];
       room_code: string;
     }) => {
+      console.log("PLAYER UPDATED EVENT:", {
+      player: data?.player?.name,
+      role: data?.player?.role,
+      ready: data?.player?.ready,
+      time: new Date().toISOString(),
+    });
       if (data?.player) {
         dispatch(playerUpdated(data.player));
         const roleLabel =
