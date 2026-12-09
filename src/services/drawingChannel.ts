@@ -2,6 +2,7 @@ import { DRAWING_EVENT_VERSION, type DrawingEvent, type DrawingEventPayload } fr
 import { getCurrentPlayerId } from "@/services/identity";
 import { createId } from "@/utils/id";
 import { readStoredJson, writeStoredJson } from "@/utils/storage";
+import { socket } from "@/utils/socket";
 
 /**
  * Drawing event log, kept per room. Each publish appends one event and writes
@@ -61,7 +62,28 @@ export function publishDrawingEvent(roomCode: string, payload: DrawingEventPaylo
   log[roomCode] = [...events, event];
   saveLog(log);
 
+  if (socket.connected) {
+    socket.emit("drawing.event", event);
+  }
+
   return event;
+}
+
+export function appendRemoteEvent(event: DrawingEvent): void {
+  if (!event?.roomCode || !event?.eventId) {
+    return;
+  }
+
+  const roomCode = event.roomCode.trim().toUpperCase();
+  const log = loadLog();
+  const events = log[roomCode] ?? [];
+
+  if (events.some((existing) => existing.eventId === event.eventId)) {
+    return;
+  }
+
+  log[roomCode] = [...events, { ...event, roomCode }];
+  saveLog(log);
 }
 
 /** Removes a room's drawing history. Called when a new round starts. */

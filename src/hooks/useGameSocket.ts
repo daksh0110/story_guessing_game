@@ -1,12 +1,18 @@
 import { useEffect } from "react";
 import { socket, joinSocketRoom } from "@/utils/socket";
 import {
+  applyGameStarted,
+  applyPhaseChanged,
+  applyRoundFinished,
+  applySceneCard,
   getCurrentPlayerId,
   refreshRoomFromBackend,
   syncRoomFromBackend,
 } from "@/services/roomService";
+import { appendRemoteEvent } from "@/services/drawingChannel";
 import { useAppDispatch } from "@/store";
 import {
+  addChatMessage,
   playerJoined,
   playerLeft,
   playerUpdated,
@@ -15,7 +21,15 @@ import {
   setSocketConnected,
   setSocketId,
 } from "@/store/slices/gameSlice";
-import type { PlayerData, RoomData } from "@/types/api";
+import { createId } from "@/utils/id";
+import type {
+  PhaseChangedResponse,
+  PlayerData,
+  RoomData,
+  RoundFinishedResponse,
+  StartGameResponse,
+} from "@/types/api";
+import type { DrawingEvent } from "@/types/events";
 
 /**
  * Custom hook to initialize and manage the global Socket.IO connection and room event listeners.
@@ -74,6 +88,14 @@ export function useGameSocket() {
     }) => {
       if (data?.player) {
         dispatch(playerJoined(data.player));
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: `${data.player.name} joined the lobby.`,
+            sentAt: Date.now(),
+          }),
+        );
       }
       if (data?.room_code) {
         refreshRoomFromBackend(data.room_code);
@@ -87,6 +109,14 @@ export function useGameSocket() {
     }) => {
       if (data?.player_id) {
         dispatch(playerLeft({ player_id: data.player_id }));
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: `${data.name || "A player"} left the lobby.`,
+            sentAt: Date.now(),
+          }),
+        );
       }
       if (data?.room_code) {
         refreshRoomFromBackend(data.room_code);
@@ -105,6 +135,14 @@ export function useGameSocket() {
             players: data.players,
           }),
         );
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: `Lobby settings updated (${data.configuration.category}, ${data.configuration.difficulty}).`,
+            sentAt: Date.now(),
+          }),
+        );
       }
       if (data?.room_code) {
         refreshRoomFromBackend(data.room_code);
@@ -118,6 +156,19 @@ export function useGameSocket() {
     }) => {
       if (data?.player) {
         dispatch(playerUpdated(data.player));
+        const roleLabel =
+          data.player.role === "artists" ? "Drawer" : "Guesser";
+        const statusText = data.player.ready
+          ? `${data.player.name} is ready (${roleLabel}).`
+          : `${data.player.name} is ${roleLabel} (waiting).`;
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: statusText,
+            sentAt: Date.now(),
+          }),
+        );
       }
       if (data?.room_code) {
         refreshRoomFromBackend(data.room_code);
@@ -131,6 +182,98 @@ export function useGameSocket() {
       }
     };
 
+    const handleGameStarted = (data: StartGameResponse) => {
+      if (data?.room_code) {
+        applyGameStarted(data);
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: "Game started! Drawers are drawing their scenes.",
+            sentAt: Date.now(),
+          }),
+        );
+      }
+    };
+
+    const handleSceneCard = (data: { role: string; prompt: string | null }) => {
+      const match = window.location.hash.match(/#\/(?:lobby|game)\/([A-Za-z0-9]+)/);
+      if (match && data?.prompt) {
+        applySceneCard(match[1], data.prompt);
+      }
+    };
+
+    const handleDrawingEvent = (data: DrawingEvent) => {
+      appendRemoteEvent(data);
+    };
+
+    const handlePhaseChanged = (data: PhaseChangedResponse) => {
+      if (data?.room_code) {
+        try {
+          applyPhaseChanged(data);
+        } catch {
+          refreshRoomFromBackend(data.room_code);
+        }
+        if (data.status === "guessing") {
+          dispatch(
+            addChatMessage({
+              id: createId(),
+              kind: "system",
+              text: "Time's up! Guessers, discuss and submit your final guess!",
+              sentAt: Date.now(),
+            }),
+          );
+        } else if (data.status === "gallery") {
+          dispatch(
+            addChatMessage({
+              id: createId(),
+              kind: "system",
+              text: "Round finished! Check out the gallery.",
+              sentAt: Date.now(),
+            }),
+          );
+        }
+      }
+    };
+
+    const handleRoundFinished = (data: RoundFinishedResponse) => {
+      if (data?.room_code) {
+        try {
+          applyRoundFinished(data);
+        } catch {
+          refreshRoomFromBackend(data.room_code);
+        }
+        dispatch(
+          addChatMessage({
+            id: createId(),
+            kind: "system",
+            text: `Round finished! The secret story was: "${data.sentence}"`,
+            sentAt: Date.now(),
+          }),
+        );
+      }
+    };
+
+    const handleChatMessage = (data: {
+      id?: string;
+      player_id?: number;
+      name?: string;
+      text?: string;
+      sent_at?: number;
+    }) => {
+      if (!data?.text) return;
+      dispatch(
+        addChatMessage({
+          id: data.id || createId(),
+          kind: "chat",
+          playerId: data.player_id,
+          senderName: data.name || "Player",
+          text: data.text,
+          sentAt: data.sent_at || Date.now(),
+        }),
+      );
+    };
+
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
     socket.on("connect_error", handleConnectError);
@@ -139,7 +282,12 @@ export function useGameSocket() {
     socket.on("room.settings_updated", handleSettingsUpdated);
     socket.on("room.player_updated", handlePlayerUpdated);
     socket.on("room.synced", handleRoomSynced);
-    // socket.on("room.ready");
+    socket.on("room.game_started", handleGameStarted);
+    socket.on("player.scene_card", handleSceneCard);
+    socket.on("drawing.event", handleDrawingEvent);
+    socket.on("room.phase_changed", handlePhaseChanged);
+    socket.on("room.round_finished", handleRoundFinished);
+    socket.on("room.chat_message", handleChatMessage);
     window.addEventListener("hashchange", handleHashChange);
 
     return () => {
@@ -152,6 +300,12 @@ export function useGameSocket() {
       socket.off("room.settings_updated", handleSettingsUpdated);
       socket.off("room.player_updated", handlePlayerUpdated);
       socket.off("room.synced", handleRoomSynced);
+      socket.off("room.game_started", handleGameStarted);
+      socket.off("player.scene_card", handleSceneCard);
+      socket.off("drawing.event", handleDrawingEvent);
+      socket.off("room.phase_changed", handlePhaseChanged);
+      socket.off("room.round_finished", handleRoundFinished);
+      socket.off("room.chat_message", handleChatMessage);
       socket.disconnect();
     };
   }, [dispatch]);

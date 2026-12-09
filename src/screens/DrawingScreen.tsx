@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Room } from "@/types/game";
 import type { Stroke } from "@/types/drawing";
 import {
@@ -10,7 +10,6 @@ import { publishDrawingEvent } from "@/services/drawingChannel";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDrawingStrokes } from "@/hooks/useDrawingStrokes";
 import { ROUND_GRACE_MS } from "@/constants/game";
-import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import DrawingCanvas from "@/components/ui/drawing/DrawingCanvas";
@@ -19,6 +18,7 @@ import DrawingTile from "@/components/game/DrawingTile";
 import ScenePromptCard from "@/components/game/ScenePromptCard";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import RoomChat from "@/components/game/RoomChat";
 import Icon from "@/components/ui/Icon";
 import settingsIcon from "@/assets/svgs/icon-settings.svg";
 
@@ -42,7 +42,6 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
   const liveStrokes = useDrawingStrokes(room.code);
 
   const strokesRef = useRef<Stroke[]>([]);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   // Prefer the submitted strokes. Until then, show whatever the log says so far.
@@ -62,36 +61,21 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
     return liveStrokes[id]?.length ? "Live" : undefined;
   };
 
-  const submit = useCallback(async () => {
-    try {
-      await submitDrawing(room.code, strokesRef.current);
-    } catch (err) {
-      setSubmitError(getErrorMessage(err));
-    }
-  }, [room.code]);
-
-  // Artists are submitted automatically when the timer reaches zero. A late
-  // submission that the service rejects is harmless, so the error is ignored here.
+  // Artists are submitted automatically when the phase switches to "guessing"
+  // or when the timer reaches zero.
   useEffect(() => {
     if (!isArtist || submitted || room.roundEndsAt === null) {
       return;
     }
 
-    if (secondsLeft === 0) {
+    if (room.status === "guessing" || secondsLeft === 0) {
       submitDrawing(room.code, strokesRef.current).catch(() => {});
     }
-  }, [isArtist, submitted, room.code, room.roundEndsAt, secondsLeft]);
+  }, [isArtist, submitted, room.code, room.status, room.roundEndsAt, secondsLeft]);
 
-  // Move to the gallery as soon as every artist has submitted.
+  // Fallback: end the round locally only if still in drawing phase after timer + grace.
   useEffect(() => {
-    if (artists.length > 0 && submittedCount === artists.length) {
-      finishRound(room.code).catch(() => {});
-    }
-  }, [artists.length, submittedCount, room.code]);
-
-  // Fallback: end the round after the timer and grace period, even if someone is stuck.
-  useEffect(() => {
-    if (room.roundEndsAt === null) {
+    if (room.roundEndsAt === null || room.status !== "drawing") {
       return;
     }
 
@@ -101,7 +85,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
     }, Math.max(0, delay));
 
     return () => window.clearTimeout(id);
-  }, [room.roundEndsAt, room.code]);
+  }, [room.roundEndsAt, room.status, room.code]);
 
   return (
     <div className="space-y-6">
@@ -134,7 +118,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <Card className="space-y-4">
             <DrawingCanvas
-              readOnly={submitted || timeUp}
+              readOnly={submitted || timeUp || room.status === "guessing"}
               onChange={(strokes) => {
                 strokesRef.current = strokes;
               }}
@@ -152,23 +136,11 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
               onClear={() => publishDrawingEvent(room.code, { type: "drawing.clear" })}
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted">
-                {submitted
-                  ? "Locked in. Waiting for your teammates."
-                  : "Draw only your scene. Your teammates' sketches show up on the right."}
-              </p>
-
-              <Button onClick={submit} disabled={submitted}>
-                {submitted ? "Submitted" : "Done drawing"}
-              </Button>
-            </div>
-
-            {submitError && (
-              <p role="alert" className="font-medium text-coral-dark">
-                {submitError}
-              </p>
-            )}
+            <p className="text-sm text-muted">
+              {room.status === "guessing" || submitted
+                ? "Time's up! Your drawing is locked in while Guessers submit their final guess."
+                : "Draw only your scene. Your drawing submits automatically when the timer ends."}
+            </p>
           </Card>
 
           <aside className="grid content-start grid-cols-2 gap-3 lg:grid-cols-1">
@@ -187,25 +159,45 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                 placeholder="Still drawing…"
               />
             ))}
+
+            <div className="col-span-full">
+              <RoomChat
+                roomCode={room.code}
+                roomStatus={room.status}
+                currentPlayer={me}
+              />
+            </div>
           </aside>
         </div>
       ) : (
-        <section className="space-y-4">
-          <p className="text-muted">
-            You're guessing this round. Watch the artists' drawings appear, then rebuild the story.
-          </p>
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-4">
+            <p className="text-muted">
+              {room.status === "guessing"
+                ? "Time's up! Discuss in chat and click 'Submit as Final Guess' to lock in your guess."
+                : "You're guessing this round. Watch the artists' drawings appear, then rebuild the story."}
+            </p>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {artists.map((artist) => (
-              <DrawingTile
-                key={artist.id}
-                name={artist.name}
-                strokes={strokesFor(artist.id)}
-                badge={badgeFor(artist.id)}
-                placeholder="Still drawing…"
-              />
-            ))}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {artists.map((artist) => (
+                <DrawingTile
+                  key={artist.id}
+                  name={artist.name}
+                  strokes={strokesFor(artist.id)}
+                  badge={badgeFor(artist.id)}
+                  placeholder="Still drawing…"
+                />
+              ))}
+            </div>
           </div>
+
+          <aside>
+            <RoomChat
+              roomCode={room.code}
+              roomStatus={room.status}
+              currentPlayer={me}
+            />
+          </aside>
         </section>
       )}
       <LobbySettingsModal

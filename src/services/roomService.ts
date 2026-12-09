@@ -1,13 +1,10 @@
 import {
-  DRAW_SECONDS_BY_DIFFICULTY,
   ROOM_CODE_LENGTH,
   ROOM_RETENTION_MS,
   ROUND_GRACE_MS,
-  SCENE_CARDS,
 } from "@/constants/game";
 import type { Stroke } from "@/types/drawing";
 import type { Player, Room, RoomSettings, Team } from "@/types/game";
-import { getStartBlocker } from "@/utils/lobbyRules";
 import { normalizeRoomCode } from "@/utils/validation";
 import {
   getCurrentPlayerId,
@@ -22,8 +19,16 @@ import {
   updateRoomSettingsSocket,
   syncSocketRoom,
   leaveSocketRoom,
+  socket,
 } from "@/utils/socket";
-import type { RoomData, PlayerData } from "@/types/api";
+import type {
+  RoomData,
+  PlayerData,
+  ApiResponse,
+  StartGameResponse,
+  PhaseChangedResponse,
+  RoundFinishedResponse,
+} from "@/types/api";
 
 export { getCurrentPlayerId, setCurrentPlayerId, clearCurrentPlayerId };
 
@@ -252,7 +257,7 @@ export function syncRoomFromBackend(
     const ready =
       typeof (p as any).ready === "boolean"
         ? (p as any).ready
-        : existingP?.ready ?? false;
+        : (existingP?.ready ?? false);
 
     return {
       id: pId,
@@ -266,7 +271,7 @@ export function syncRoomFromBackend(
   const room: Room = {
     code: normalized,
     hostId,
-    status: existingRoom?.status ?? "lobby",
+    status: roomData?.status ?? existingRoom?.status ?? "lobby",
     settings: {
       category: (roomData.configuration?.category as any) ?? "Comedy",
       difficulty: formattedDifficulty as any,
@@ -281,7 +286,7 @@ export function syncRoomFromBackend(
 
   rooms[normalized] = room;
   saveRooms(rooms);
-  notifySubscribers()
+  notifySubscribers();
 
   if (currentPlayer) {
     setCurrentPlayerId(currentPlayer.id);
@@ -420,7 +425,8 @@ export async function updateRoomSettings(
 
   const payload: Record<string, unknown> = {};
   if (settings.category) payload.category = settings.category;
-  if (settings.difficulty) payload.difficulty = settings.difficulty.toLowerCase();
+  if (settings.difficulty)
+    payload.difficulty = settings.difficulty.toLowerCase();
   if (settings.maxPlayers) payload.max_players = settings.maxPlayers;
 
   updateRoomSettingsSocket(code, payload);
@@ -428,11 +434,14 @@ export async function updateRoomSettings(
   const backendUrl =
     import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
   try {
-    const res = await fetch(`${backendUrl}/rooms/${encodeURIComponent(code)}/settings`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    const res = await fetch(
+      `${backendUrl}/rooms/${encodeURIComponent(code)}/settings`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
     if (res.ok) {
       const json = await res.json();
       if (json.success && json.data) {
@@ -448,37 +457,92 @@ export async function updateRoomSettings(
 
 export async function syncRoomNow(code: string): Promise<Room | null> {
   const playerId = getCurrentPlayerId();
-  const numId = playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
+  const numId =
+    playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
   syncSocketRoom(code, numId).catch(() => {});
   return refreshRoomFromBackend(code);
 }
 
+const startGameSocket = (code: string) => {
+  socket.emitWithAck(
+    "room.game_start",
+    {
+      code: code.trim().toUpperCase(),
+    },
+    (response: ApiResponse) => {
+      if (!response.success) {
+        throw new RoomServiceError(response.message || "Failed to start game");
+      }
+
+      return response;
+    },
+  );
+};
+
 export async function startGame(code: string): Promise<void> {
+  const response: ApiResponse<StartGameResponse> = await socket.emitWithAck(
+    "room.start_game",
+    { code: code.trim().toUpperCase() },
+  );
+  if (!response.success) {
+    throw new RoomServiceError(response.message || "Failed to start game");
+  }
+}
+
+export function applySceneCard(code: string, prompt: string | null): void {
+  if (!prompt) return;
   mutateRoom(code, (room) => {
-    requireHost(room);
+    const playerId = getCurrentPlayerId();
+    room.scenes = { ...room.scenes, [playerId]: prompt };
+  });
+}
 
-    if (room.status !== "lobby") {
-      throw new RoomServiceError("The game has already started.");
-    }
-
-    const blocker = getStartBlocker(room);
-
-    if (blocker) {
-      throw new RoomServiceError(blocker);
-    }
-
-    const artists = room.players.filter((p) => p.team === "artists");
-    const cards = shuffle(SCENE_CARDS);
-
-    room.scenes = Object.fromEntries(
-      artists.map((artist, index) => [artist.id, cards[index % cards.length]]),
-    );
+export function applyGameStarted(data: StartGameResponse): void {
+  mutateRoom(data.room_code, (room) => {
+    room.status = data.status;
     room.drawings = {};
-    room.status = "drawing";
+    room.scenes = {};
+    room.sentence = undefined;
+    room.guesses = [];
     room.roundEndsAt =
-      Date.now() + DRAW_SECONDS_BY_DIFFICULTY[room.settings.difficulty] * 1000;
-
+      typeof data.round_time === "number"
+        ? data.round_time
+        : Date.parse(data.round_time);
+    if (Array.isArray(data.players_data)) {
+      const roleById = new Map(
+        data.players_data.map((p) => [String(p.id), p.role]),
+      );
+      room.players = room.players.map((p) => {
+        const nextRole = roleById.get(p.id);
+        return nextRole === "artists" || nextRole === "guessers"
+          ? { ...p, team: nextRole }
+          : p;
+      });
+    }
     clearDrawingLog(room.code);
+  });
+}
+
+export function applyPhaseChanged(data: PhaseChangedResponse): void {
+  mutateRoom(data.room_code, (room) => {
+    room.status = data.status;
+    room.roundEndsAt =
+      typeof data.round_ends_at === "number"
+        ? data.round_ends_at
+        : Date.parse(data.round_ends_at);
+  });
+}
+
+export function applyRoundFinished(data: RoundFinishedResponse): void {
+  mutateRoom(data.room_code, (room) => {
+    room.status = "gallery";
+    room.roundEndsAt = null;
+    room.sentence = data.sentence;
+    room.scenes = { ...room.scenes, ...(data.scenes ?? {}) };
+    if (data.drawings && Object.keys(data.drawings).length > 0) {
+      room.drawings = { ...room.drawings, ...data.drawings };
+    }
+    room.guesses = data.guesses ?? [];
   });
 }
 
@@ -486,12 +550,17 @@ export async function submitDrawing(
   code: string,
   strokes: Stroke[],
 ): Promise<void> {
+  let activePlayerId: string | undefined;
+
   mutateRoom(code, (room) => {
-    if (room.status !== "drawing" || room.roundEndsAt === null) {
+    if (
+      (room.status !== "drawing" && room.status !== "guessing") ||
+      room.roundEndsAt === null
+    ) {
       throw new RoomServiceError("The drawing phase is over.");
     }
 
-    if (Date.now() > room.roundEndsAt + ROUND_GRACE_MS) {
+    if (room.status === "drawing" && Date.now() > room.roundEndsAt + ROUND_GRACE_MS) {
       throw new RoomServiceError("Time is up.");
     }
 
@@ -506,7 +575,14 @@ export async function submitDrawing(
     }
 
     room.drawings[player.id] = strokes;
+    activePlayerId = player.id;
   });
+
+  if (activePlayerId !== undefined && socket.connected) {
+    socket.emit("drawing.final", {
+      strokes,
+    });
+  }
 }
 
 /**

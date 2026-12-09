@@ -23,6 +23,7 @@ import RoomCodeBadge from "@/components/game/RoomCodeBadge";
 import TeamPanel from "@/components/game/TeamPanel";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
+import RoomChat from "@/components/game/RoomChat";
 import Icon from "@/components/ui/Icon";
 import settingsIcon from "@/assets/svgs/icon-settings.svg";
 import { useAppDispatch } from "@/store";
@@ -314,6 +315,12 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
         <Button variant="danger" block onClick={handleLeave}>
           Leave lobby
         </Button>
+
+        <RoomChat
+          roomCode={room.code}
+          roomStatus={room.status}
+          currentPlayer={me}
+        />
       </aside>
 
       <LobbySettingsModal
