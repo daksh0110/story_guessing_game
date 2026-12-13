@@ -4,7 +4,13 @@ import {
   ROUND_GRACE_MS,
 } from "@/constants/game";
 import type { Stroke } from "@/types/drawing";
-import { RoomStatus, type Player, type Room, type RoomSettings, type Team } from "@/types/game";
+import {
+  RoomStatus,
+  type Player,
+  type Room,
+  type RoomSettings,
+  type Team,
+} from "@/types/game";
 import { normalizeRoomCode } from "@/utils/validation";
 import {
   getCurrentPlayerId,
@@ -95,17 +101,6 @@ function pickTeam(players: Player[]): Team {
   const guesserCount = players.length - artistCount;
 
   return artistCount <= guesserCount ? "artists" : "guessers";
-}
-
-function shuffle<T>(items: readonly T[]): T[] {
-  const copy = [...items];
-
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-
-  return copy;
 }
 
 function requireRoom(rooms: RoomMap, code: string): Room {
@@ -383,7 +378,10 @@ export async function setTeam(code: string, team: Team): Promise<void> {
   let activePlayerId: string | undefined;
 
   mutateRoom(code, (room) => {
-    if (room.status !== RoomStatus.LOBBY && room.status !== RoomStatus.GALLERY) {
+    if (
+      room.status !== RoomStatus.LOBBY &&
+      room.status !== RoomStatus.GALLERY
+    ) {
       throw new RoomServiceError("Teams are locked while a round is running.");
     }
 
@@ -470,22 +468,6 @@ export async function syncRoomNow(code: string): Promise<Room | null> {
   syncSocketRoom(code, numId).catch(() => {});
   return refreshRoomFromBackend(code);
 }
-
-const startGameSocket = (code: string) => {
-  socket.emitWithAck(
-    "room.game_start",
-    {
-      code: code.trim().toUpperCase(),
-    },
-    (response: ApiResponse) => {
-      if (!response.success) {
-        throw new RoomServiceError(response.message || "Failed to start game");
-      }
-
-      return response;
-    },
-  );
-};
 
 export async function startGame(code: string): Promise<void> {
   const response: ApiResponse<StartGameResponse> = await socket.emitWithAck(
