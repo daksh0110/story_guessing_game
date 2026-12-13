@@ -54,12 +54,12 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="space-y-6">
-      <Card className="space-y-4">
+    <div className="space-y-7 py-2">
+      <Card className="relative overflow-hidden border-0 !bg-ink !text-white shadow-[0_24px_70px_-32px_rgba(25,35,31,.6)] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-display text-3xl font-bold sm:text-4xl">The comic is in!</h1>
-            <p className="text-muted">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[.24em] text-sun">Round complete · Story revealed</p><h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">The comic is in!</h1>
+            <p className="max-w-2xl text-sm leading-7 text-white/65 sm:text-base">
               Every scene card is revealed. Tap a drawing to see it up close, then compare
               it with the story you guessed.
             </p>
@@ -80,8 +80,8 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
           <span className="rounded-full bg-sun px-3 py-1">{room.settings.category}</span>
-          <span className="rounded-full bg-paper px-3 py-1">{room.settings.difficulty}</span>
-          <span className="rounded-full bg-paper px-3 py-1">
+          <span className="rounded-full bg-white/10 px-3 py-1 text-white">{room.settings.difficulty}</span>
+          <span className="rounded-full bg-white/10 px-3 py-1 text-white">
             {room.players.length} / {room.settings.maxPlayers} players
           </span>
         </div>

@@ -73,24 +73,24 @@ export default function CreateLobbyScreen() {
   };
 
   return (
-    <div className={clsx("mx-auto", "max-w-2xl", "space-y-6")}>
+    <div className={clsx("mx-auto", "max-w-3xl", "space-y-8", "py-4")}>
       <div>
         <h1
           className={clsx(
             "font-display",
-            "text-3xl",
+            "text-4xl",
             "font-bold",
             "sm:text-4xl",
           )}
         >
           Create a lobby
         </h1>
-        <p className="text-muted">
+        <p className="mt-2 text-muted">
           Set the vibe, then invite your friends with the room code.
         </p>
       </div>
 
-      <Card>
+      <Card className="border-0 shadow-[0_18px_60px_-30px_rgba(25,35,31,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label

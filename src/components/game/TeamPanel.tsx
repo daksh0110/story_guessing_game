@@ -29,10 +29,10 @@ export default function TeamPanel({ team, players, hostId, currentPlayerId }: Te
   return (
     <section
       aria-label={`${details.title} team`}
-      className="space-y-3 rounded-2xl border-2 border-ink/10 bg-white p-4"
+      className="space-y-4 rounded-[1.4rem] border border-ink/[.08] bg-white p-5 shadow-sm"
     >
       <div className="flex items-start gap-3">
-        <span className={clsx("mt-1.5 h-3 w-3 shrink-0 rounded-full", details.accentClass)} />
+        <span className={clsx("mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full ring-4 ring-paper", details.accentClass)} />
         <div>
           <h3 className="font-display text-lg font-semibold">
             {details.title} <span className="text-muted">({players.length})</span>
@@ -50,7 +50,7 @@ export default function TeamPanel({ team, players, hostId, currentPlayerId }: Te
           {players.map((player) => (
             <li
               key={player.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-paper px-3 py-2"
+              className="flex items-center justify-between gap-3 rounded-xl border border-ink/5 bg-paper/80 px-3 py-3"
             >
               <span className="flex min-w-0 items-center gap-2">
                 {player.id === hostId && (

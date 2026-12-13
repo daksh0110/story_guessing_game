@@ -88,10 +88,13 @@ export default function DrawingTile({
     <article
       className={clsx(
         "overflow-hidden",
-        "rounded-2xl",
-        "border-2",
-        "border-ink/10",
+        "rounded-[1.4rem]",
+        "border",
+        "border-ink/[.08]",
         "bg-white",
+        "shadow-[0_10px_30px_-24px_rgba(25,35,31,.4)]",
+        "transition-all duration-200",
+        onOpen && "hover:-translate-y-1 hover:shadow-xl",
       )}
     >
       {onOpen ? (
