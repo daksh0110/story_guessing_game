@@ -18,8 +18,9 @@ export default function CountdownTimer({ seconds }: CountdownTimerProps) {
       role="timer"
       aria-label={`${seconds} seconds left`}
       className={clsx(
-        "flex items-center gap-2 rounded-2xl px-4 py-3 font-display text-2xl font-semibold tabular-nums",
-        urgent ? "bg-coral text-white" : "border-2 border-ink/10 bg-white",
+        "flex items-center gap-2 rounded-2xl px-5 py-3 font-display text-3xl font-bold tabular-nums shadow-sm",
+        urgent && "motion-urgent",
+        urgent ? "bg-coral text-white shadow-lg shadow-coral/25" : "border border-ink/10 bg-white",
       )}
     >
       <Icon src={timerIcon} className={clsx("h-5 w-5", urgent && "invert")} />

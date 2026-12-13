@@ -25,7 +25,7 @@ export default function DrawingTile({
       <span
         className={clsx(
           "block",
-          "aspect-4/3",
+          "aspect-[5/3]",
           "w-full",
           "overflow-hidden",
           "bg-white",
@@ -52,7 +52,7 @@ export default function DrawingTile({
         )}
       </span>
 
-      <span className={clsx("block", "space-y-1", "p-4")}>
+      <span className={clsx("block", "space-y-0.5 sm:space-y-1", "p-2 sm:p-3")}>
         <span
           className={clsx("flex", "items-center", "justify-between", "gap-2")}
         >
@@ -76,7 +76,7 @@ export default function DrawingTile({
         </span>
 
         {caption && (
-          <span className={clsx("block", "text-sm", "text-muted")}>
+          <span className={clsx("block", "text-[11px]", "text-muted")}>
             {caption}
           </span>
         )}
@@ -88,10 +88,13 @@ export default function DrawingTile({
     <article
       className={clsx(
         "overflow-hidden",
-        "rounded-2xl",
-        "border-2",
-        "border-ink/10",
+        "rounded-xl sm:rounded-[1.4rem]",
+        "border",
+        "border-ink/[.08]",
         "bg-white",
+        "shadow-[0_10px_30px_-24px_rgba(25,35,31,.4)]",
+        "transition-all duration-200",
+        onOpen && "hover:-translate-y-1 hover:shadow-xl",
       )}
     >
       {onOpen ? (

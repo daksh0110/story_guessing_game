@@ -84,7 +84,6 @@ export default function LobbySettingsModal({
         "justify-center",
         "bg-ink/50",
         "p-4",
-        "backdrop-blur-sm",
       )}
     >
       <div
@@ -97,7 +96,7 @@ export default function LobbySettingsModal({
           "duration-150",
         )}
       >
-        <Card className={clsx("space-y-6", "shadow-2xl")}>
+        <Card className={clsx("space-y-6", "border-0", "shadow-2xl")}>
           <div
             className={clsx("flex", "items-start", "justify-between", "gap-4")}
           >
@@ -191,7 +190,7 @@ export default function LobbySettingsModal({
                   setCategory(event.target.value as Category)
                 }
                 className={clsx(
-                  "w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3 text-base font-semibold transition",
+                  "w-full rounded-2xl border border-ink/10 bg-white px-4 py-3.5 text-base font-semibold transition",
                   "focus-visible:outline-3 focus-visible:outline-teal disabled:cursor-not-allowed disabled:bg-paper",
                 )}
               >

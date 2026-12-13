@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { useJoinRoomMutation } from "@/services/api/roomApi";
-import { syncRoomFromBackend, setTeam } from "@/services/roomService";
+import { syncRoomFromBackend } from "@/services/roomService";
 import { useAppDispatch } from "@/store";
 import { setRoom } from "@/store/slices/gameSlice";
 import { getSocketId, joinSocketRoom } from "@/utils/socket";
@@ -70,7 +70,6 @@ export default function JoinLobbyScreen({
 
       if (response.success && response.data) {
         syncRoomFromBackend(response.data, response.data.current_player);
-        setTeam(response.data.code, role).catch(() => {});
         dispatch(setRoom(response.data));
         joinSocketRoom(response.data.code, response.data.current_player?.id);
         navigateTo(`/lobby/${response.data.code}`);
@@ -83,7 +82,7 @@ export default function JoinLobbyScreen({
   };
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="app-screen mx-auto max-w-xl space-y-8 py-6">
       <div>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
           Join a lobby
@@ -91,7 +90,7 @@ export default function JoinLobbyScreen({
         <p className="text-muted">Ask the host for the room code.</p>
       </div>
 
-      <Card>
+      <Card className="border-0 shadow-[0_18px_60px_-30px_rgba(25,35,31,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <TextField
             label="Room code"

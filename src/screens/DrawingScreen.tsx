@@ -4,8 +4,12 @@ import type { Stroke } from "@/types/drawing";
 import {
   finishRound,
   getCurrentPlayerId,
+  leaveRoom,
   submitDrawing,
 } from "@/services/roomService";
+import { navigateTo } from "@/hooks/useHashRoute";
+import { useAppDispatch } from "@/store";
+import { clearSession } from "@/store/slices/gameSlice";
 import { publishDrawingEvent } from "@/services/drawingChannel";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDrawingStrokes } from "@/hooks/useDrawingStrokes";
@@ -27,6 +31,7 @@ type DrawingScreenProps = {
 };
 
 export default function DrawingScreen({ room }: DrawingScreenProps) {
+  const dispatch = useAppDispatch();
   const playerId = getCurrentPlayerId();
   const isHost = room.hostId === playerId;
   const me = room.players.find((player) => player.id === playerId);
@@ -43,6 +48,17 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
 
   const strokesRef = useRef<Stroke[]>([]);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  const handleLeaveRoom = async () => {
+    setLeaving(true);
+    try {
+      await leaveRoom(room.code);
+      dispatch(clearSession());
+    } finally {
+      navigateTo("/");
+    }
+  };
 
   // Prefer the submitted strokes. Until then, show whatever the log says so far.
   const strokesFor = (id: string): Stroke[] | undefined => {
@@ -88,12 +104,12 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
   }, [room.roundEndsAt, room.status, room.code]);
 
   return (
-    <div className="space-y-6">
+    <div className="app-screen space-y-7 py-2">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
 
         <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-center">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SyncRoomButton code={room.code} compact />
             {isHost && (
               <Button
@@ -106,6 +122,15 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                 <span>Settings</span>
               </Button>
             )}
+            <Button
+              variant="ghost"
+              className="px-2.5 py-1 text-xs text-coral-dark"
+              onClick={handleLeaveRoom}
+              disabled={leaving}
+              title="Leave game"
+            >
+              {leaving ? "Leaving…" : "Leave"}
+            </Button>
           </div>
           <CountdownTimer seconds={secondsLeft} />
           <p className="text-sm font-semibold text-muted">
@@ -115,8 +140,8 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
       </div>
 
       {isArtist ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <Card className="space-y-4">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <Card className="space-y-4 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
             <DrawingCanvas
               readOnly={submitted || timeUp || room.status !== RoomStatus.DRAWING}
               onChange={(strokes) => {

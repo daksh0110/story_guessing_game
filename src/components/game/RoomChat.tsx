@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
-import { RoomStatus, type Player } from "@/types/game";
+import { ChatScope, RoomStatus, type Player } from "@/types/game";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { addChatMessage } from "@/store/slices/gameSlice";
 import {
@@ -16,12 +16,14 @@ type RoomChatProps = {
   roomCode: string;
   roomStatus: RoomStatus;
   currentPlayer?: Player;
+  compact?: boolean;
 };
 
 export default function RoomChat({
   roomCode,
   roomStatus,
   currentPlayer,
+  compact = false,
 }: RoomChatProps) {
   const dispatch = useAppDispatch();
   const messages = useAppSelector((state) => state.game.messages);
@@ -38,6 +40,7 @@ export default function RoomChat({
     roomStatus === RoomStatus.PLANNING ||
     roomStatus === RoomStatus.DRAWING ||
     roomStatus === RoomStatus.GUESSING;
+  const [chatScope, setChatScope] = useState<ChatScope>(ChatScope.TEAM);
 
   useEffect(() => {
     textRef.current = text;
@@ -86,6 +89,8 @@ export default function RoomChat({
       ? Number(currentPlayer.id)
       : undefined;
 
+    const effectiveScope: ChatScope = isTeamScoped ? chatScope : ChatScope.ROOM;
+
     // Optimistic local append (deduped if server echoes back with same id)
     dispatch(
       addChatMessage({
@@ -94,6 +99,7 @@ export default function RoomChat({
         playerId: numId,
         senderName: currentPlayer.name,
         text: trimmed,
+        scope: effectiveScope,
         sentAt: Date.now(),
       }),
     );
@@ -103,6 +109,7 @@ export default function RoomChat({
       player_id: numId,
       name: currentPlayer.name,
       text: trimmed,
+      scope: effectiveScope,
     });
 
     setText("");
@@ -143,20 +150,46 @@ export default function RoomChat({
   };
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className={clsx("flex flex-col border-0 bg-white/90 shadow-[0_12px_40px_-30px_rgba(25,35,31,.35)]", compact ? "gap-3 !p-3 sm:!p-4" : "gap-4")}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-lg font-semibold">Room Chat</h2>
-          <span
-            className={clsx(
-              "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-              isTeamScoped
-                ? "bg-sun text-ink"
-                : "bg-ink/5 text-muted",
-            )}
-          >
-            {isTeamScoped ? "Team Only" : "Everyone"}
-          </span>
+          <h2 className={clsx("font-display font-bold tracking-tight", compact ? "text-base" : "text-lg")}>The conversation</h2>
+          {isTeamScoped ? (
+            <div
+              role="group"
+              aria-label="Chat audience"
+              className="inline-flex rounded-full bg-paper p-0.5 text-[11px] font-semibold"
+            >
+              <button
+                type="button"
+                onClick={() => setChatScope(ChatScope.TEAM)}
+                className={clsx(
+                  "rounded-full px-2.5 py-0.5 transition",
+                  chatScope === ChatScope.TEAM
+                    ? "bg-sun text-ink shadow-xs"
+                    : "text-muted hover:text-ink",
+                )}
+              >
+                Team
+              </button>
+              <button
+                type="button"
+                onClick={() => setChatScope(ChatScope.ROOM)}
+                className={clsx(
+                  "rounded-full px-2.5 py-0.5 transition",
+                  chatScope === ChatScope.ROOM
+                    ? "bg-teal text-white shadow-xs"
+                    : "text-muted hover:text-ink",
+                )}
+              >
+                All
+              </button>
+            </div>
+          ) : (
+            <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-semibold text-muted">
+              Everyone
+            </span>
+          )}
         </div>
         {canSubmitGuess && (
           <span className="rounded-full bg-teal/15 px-2.5 py-0.5 text-xs font-semibold text-teal-dark">
@@ -165,7 +198,7 @@ export default function RoomChat({
         )}
       </div>
 
-      <div className="flex max-h-64 min-h-40 flex-col gap-2 overflow-y-auto rounded-2xl bg-paper p-3">
+      <div className={clsx("flex flex-col gap-2 overflow-y-auto rounded-2xl border border-ink/5 bg-paper/70 p-3", compact ? "max-h-[min(45vh,420px)] min-h-[220px] sm:max-h-[min(65vh,680px)] sm:min-h-[360px]" : "max-h-72 min-h-48")}>
         {messages.length === 0 ? (
           <p className="my-auto text-center text-xs text-muted">
             Lobby events and chat messages will appear here.
@@ -190,7 +223,7 @@ export default function RoomChat({
               <div
                 key={msg.id}
                 className={clsx(
-                  "max-w-[85%] rounded-2xl px-3 py-2 text-sm",
+                  "motion-message max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm",
                   isMe
                     ? "self-end bg-ink text-white"
                     : "self-start border border-ink/10 bg-white text-ink",
@@ -198,11 +231,27 @@ export default function RoomChat({
               >
                 <p
                   className={clsx(
-                    "text-[11px] font-semibold",
+                    "flex items-center gap-1.5 text-[11px] font-semibold",
                     isMe ? "text-white/75" : "text-muted",
                   )}
                 >
-                  {isMe ? "You" : msg.senderName}
+                  <span>{isMe ? "You" : msg.senderName}</span>
+                  {msg.scope && (
+                    <span
+                      className={clsx(
+                        "rounded px-1.5 py-0.2 text-[10px] font-bold uppercase",
+                        msg.scope === ChatScope.TEAM
+                          ? isMe
+                            ? "bg-sun/90 text-ink"
+                            : "bg-sun text-ink"
+                          : isMe
+                            ? "bg-white/20 text-white"
+                            : "bg-teal/15 text-teal-dark",
+                      )}
+                    >
+                      {msg.scope === ChatScope.TEAM ? "Team" : "All"}
+                    </span>
+                  )}
                 </p>
                 <p className="break-words">{msg.text}</p>
               </div>
@@ -221,9 +270,11 @@ export default function RoomChat({
           placeholder={
             canSubmitGuess
               ? "Chat or type your final guess…"
-              : "Say something to the room…"
+              : isTeamScoped && chatScope === ChatScope.TEAM
+                ? "Message your team…"
+                : "Say something to everyone…"
           }
-          className="min-w-0 flex-1 rounded-xl border-2 border-ink/15 bg-white px-3 py-2 text-sm focus-visible:outline-3 focus-visible:outline-teal"
+          className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-paper/40 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/10"
         />
         <Button
           type="submit"

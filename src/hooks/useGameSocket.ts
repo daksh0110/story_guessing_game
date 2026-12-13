@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { socket, joinSocketRoom } from "@/utils/socket";
+import type { ChatScope } from "@/types/game";
 import {
   applyGameStarted,
   applyPhaseChanged,
@@ -273,6 +274,7 @@ export function useGameSocket() {
       player_id?: number;
       name?: string;
       text?: string;
+      scope?: ChatScope;
       sent_at?: number;
     }) => {
       if (!data?.text) return;
@@ -283,6 +285,7 @@ export function useGameSocket() {
           playerId: data.player_id,
           senderName: data.name || "Player",
           text: data.text,
+          scope: data.scope,
           sentAt: data.sent_at || Date.now(),
         }),
       );
