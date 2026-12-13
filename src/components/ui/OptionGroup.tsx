@@ -40,10 +40,10 @@ export default function OptionGroup<T extends string | number>({
               disabled={disabled}
               onClick={() => onChange(option)}
               className={clsx(
-                "rounded-xl border-2 px-4 py-2 font-semibold transition",
+                "rounded-xl border px-4 py-2.5 text-sm font-bold transition duration-200",
                 active
-                  ? "border-ink bg-ink text-white"
-                  : "border-ink/15 bg-white hover:border-ink/40",
+                  ? "border-ink bg-ink text-sun shadow-md shadow-ink/10"
+                  : "border-ink/10 bg-white text-muted hover:border-teal/50 hover:text-ink",
                 disabled && "cursor-not-allowed opacity-50 hover:border-ink/15",
               )}
             >

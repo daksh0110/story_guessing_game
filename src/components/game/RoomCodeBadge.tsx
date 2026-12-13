@@ -23,12 +23,12 @@ export default function RoomCodeBadge({ code }: RoomCodeBadgeProps) {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-ink px-5 py-5 text-white shadow-lg shadow-ink/10 sm:px-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-muted">Room code</p>
+        <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-white/55">Room code</p>
         <p
           aria-label={`Room code ${code.split("").join(" ")}`}
-          className="font-display text-4xl font-bold tracking-[0.25em] sm:text-5xl"
+          className="font-display text-4xl font-bold tracking-[0.28em] text-sun sm:text-5xl"
         >
           {code}
         </p>

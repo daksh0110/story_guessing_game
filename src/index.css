@@ -1,29 +1,15 @@
 @import "tailwindcss";
-
 @theme {
-  --font-sans: "Fredoka", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fredoka", ui-sans-serif, system-ui, sans-serif;
-
-  --color-paper: #fff8ec;
-  --color-ink: #1f2430;
-  --color-muted: #6b7280;
-  --color-coral: #ff6b4a;
-  --color-coral-dark: #e0502f;
-  --color-teal: #2ec4b6;
-  --color-teal-dark: #1f9d91;
-  --color-sun: #ffd166;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f5f3ee; --color-ink: #19231f; --color-muted: #65716a;
+  --color-coral: #ff684a; --color-coral-dark: #df4e34;
+  --color-teal: #168f79; --color-teal-dark: #08715f; --color-sun: #f5c95d;
 }
-
 @layer base {
-  html,
-  body,
-  #root {
-    min-height: 100%;
-  }
-
-  body {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    -webkit-font-smoothing: antialiased;
-  }
+  html, body, #root { min-height: 100%; }
+  html { background: #f5f3ee; }
+  body { margin:0; color:#19231f; background:radial-gradient(ellipse at 12% 0%,rgba(245,201,93,.20),transparent 30rem),radial-gradient(ellipse at 100% 18%,rgba(22,143,121,.10),transparent 28rem),#f5f3ee; -webkit-font-smoothing:antialiased; }
+  button,input,select,textarea { font:inherit; } button { -webkit-tap-highlight-color:transparent; }
+  ::selection { background:rgba(22,143,121,.2); }
 }
