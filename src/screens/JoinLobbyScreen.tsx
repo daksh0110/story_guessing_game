@@ -83,7 +83,7 @@ export default function JoinLobbyScreen({
   };
 
   return (
-    <div className="mx-auto max-w-lg space-y-6">
+    <div className="mx-auto max-w-xl space-y-8 py-6">
       <div>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
           Join a lobby
@@ -91,7 +91,7 @@ export default function JoinLobbyScreen({
         <p className="text-muted">Ask the host for the room code.</p>
       </div>
 
-      <Card>
+      <Card className="border-0 shadow-[0_18px_60px_-30px_rgba(25,35,31,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <TextField
             label="Room code"
