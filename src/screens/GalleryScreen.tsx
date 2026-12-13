@@ -117,16 +117,29 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
 
       {(room.sentence || (room.guesses && room.guesses.length > 0)) && (
         <Card className="space-y-4">
-          {room.sentence && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                The Secret Story
-              </p>
-              <p className="font-display text-xl font-bold text-ink">
-                “{room.sentence}”
-              </p>
-            </div>
-          )}
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            {room.sentence && (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  The Secret Story
+                </p>
+                <p className="font-display text-xl font-bold text-ink">
+                  “{room.sentence}”
+                </p>
+              </div>
+            )}
+
+            {typeof room.teamScore === "number" && (
+              <div className="rounded-2xl bg-sun px-4 py-2 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-ink/70">
+                  Team Average
+                </p>
+                <p className="font-display text-2xl font-bold text-ink">
+                  {Math.round(room.teamScore)}%
+                </p>
+              </div>
+            )}
+          </div>
 
           {room.guesses && room.guesses.length > 0 && (
             <div className="space-y-2">
@@ -140,7 +153,77 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm"
                   >
                     <span className="font-semibold text-ink">{g.name}:</span>
-                    <span className="flex-1 text-ink">“{g.guess}”</span>
+                    <span className="flex-1 text-ink">
+                      {g.guess ? `“${g.guess}”` : <em className="text-muted">No guess submitted</em>}
+                    </span>
+                    {typeof g.score === "number" && (
+                      <span className="rounded-full bg-teal/15 px-2.5 py-0.5 text-xs font-bold text-teal-dark">
+                        {Math.round(g.score)}%
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {(room.playerScores || (room.roundHistory && room.roundHistory.length > 0)) && (
+        <Card className="grid gap-6 md:grid-cols-2">
+          {room.playerScores && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Scoreboard
+              </p>
+              <ul className="space-y-2">
+                {[...room.players]
+                  .sort(
+                    (a, b) =>
+                      (room.playerScores?.[b.id] ?? 0) -
+                      (room.playerScores?.[a.id] ?? 0),
+                  )
+                  .map((p, index) => (
+                    <li
+                      key={p.id}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm"
+                    >
+                      <span className="flex items-center gap-2 font-semibold text-ink">
+                        <span className="text-xs text-muted">#{index + 1}</span>
+                        <span>{p.name}</span>
+                        <span className="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-medium text-muted">
+                          {p.team === "artists" ? "Drawer" : "Guesser"}
+                        </span>
+                      </span>
+                      <span className="font-display font-bold text-ink">
+                        {room.playerScores?.[p.id] ?? 0} pts
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+
+          {room.roundHistory && room.roundHistory.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Round History
+              </p>
+              <ul className="space-y-2">
+                {room.roundHistory.map((r) => (
+                  <li
+                    key={r.round_number}
+                    className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm"
+                  >
+                    <span className="font-semibold text-ink">
+                      Round {r.round_number}
+                    </span>
+                    <span className="flex-1 truncate text-xs text-muted">
+                      “{r.sentence}”
+                    </span>
+                    <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold text-ink">
+                      {Math.round(r.team_score)}%
+                    </span>
                   </li>
                 ))}
               </ul>

@@ -16,7 +16,15 @@ export type Category =
   | "Office"
   | "Random Chaos";
 
-export type RoomStatus = "lobby" | "drawing" | "guessing" | "gallery";
+export const RoomStatus = {
+  LOBBY: "lobby",
+  PLANNING: "planning",
+  DRAWING: "drawing",
+  GUESSING: "guessing",
+  GALLERY: "gallery",
+} as const;
+
+export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
 
 export type RoomSettings = {
   category: Category;
@@ -36,6 +44,13 @@ export type RoundGuess = {
   player_id: number;
   name: string;
   guess: string;
+  score?: number;
+};
+
+export type RoundHistoryEntry = {
+  round_number: number;
+  sentence: string;
+  team_score: number;
 };
 
 export type Room = {
@@ -52,6 +67,12 @@ export type Room = {
   drawings: Record<string, Stroke[]>;
   /** Guesser submissions revealed in the gallery. */
   guesses?: RoundGuess[];
+  /** Guesser team's average match percentage (0-100, integer). */
+  teamScore?: number;
+  /** Cumulative score per playerId across rounds. */
+  playerScores?: Record<string, number>;
+  /** Score history per completed round. */
+  roundHistory?: RoundHistoryEntry[];
   roundEndsAt: number | null;
   createdAt: number;
 };

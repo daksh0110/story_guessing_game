@@ -29,6 +29,7 @@ import type {
   RoundFinishedResponse,
   StartGameResponse,
 } from "@/types/api";
+import { RoomStatus } from "@/types/game";
 import type { DrawingEvent } from "@/types/events";
 
 /**
@@ -189,7 +190,7 @@ export function useGameSocket() {
           addChatMessage({
             id: createId(),
             kind: "system",
-            text: "Game started! Drawers are drawing their scenes.",
+            text: "Planning phase started! Drawers, coordinate your strategy in team chat.",
             sentAt: Date.now(),
           }),
         );
@@ -214,24 +215,37 @@ export function useGameSocket() {
         } catch {
           refreshRoomFromBackend(data.room_code);
         }
-        if (data.status === "guessing") {
-          dispatch(
-            addChatMessage({
-              id: createId(),
-              kind: "system",
-              text: "Time's up! Guessers, discuss and submit your final guess!",
-              sentAt: Date.now(),
-            }),
-          );
-        } else if (data.status === "gallery") {
-          dispatch(
-            addChatMessage({
-              id: createId(),
-              kind: "system",
-              text: "Round finished! Check out the gallery.",
-              sentAt: Date.now(),
-            }),
-          );
+        switch (data.status) {
+          case RoomStatus.DRAWING:
+            dispatch(
+              addChatMessage({
+                id: createId(),
+                kind: "system",
+                text: "Planning ended! Drawers, start drawing!",
+                sentAt: Date.now(),
+              }),
+            );
+            break;
+          case RoomStatus.GUESSING:
+            dispatch(
+              addChatMessage({
+                id: createId(),
+                kind: "system",
+                text: "Time's up! Guessers, discuss and submit your final guess!",
+                sentAt: Date.now(),
+              }),
+            );
+            break;
+          case RoomStatus.GALLERY:
+            dispatch(
+              addChatMessage({
+                id: createId(),
+                kind: "system",
+                text: "Round finished! Check out the gallery.",
+                sentAt: Date.now(),
+              }),
+            );
+            break;
         }
       }
     };

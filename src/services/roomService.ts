@@ -4,7 +4,7 @@ import {
   ROUND_GRACE_MS,
 } from "@/constants/game";
 import type { Stroke } from "@/types/drawing";
-import type { Player, Room, RoomSettings, Team } from "@/types/game";
+import { RoomStatus, type Player, type Room, type RoomSettings, type Team } from "@/types/game";
 import { normalizeRoomCode } from "@/utils/validation";
 import {
   getCurrentPlayerId,
@@ -184,7 +184,7 @@ export async function createRoom(
   const room: Room = {
     code,
     hostId: host.id,
-    status: "lobby",
+    status: RoomStatus.LOBBY,
     settings,
     players: [host],
     scenes: {},
@@ -208,7 +208,7 @@ export async function joinRoom(code: string, name: string): Promise<Room> {
     return room;
   }
 
-  if (room.status !== "lobby") {
+  if (room.status !== RoomStatus.LOBBY) {
     throw new RoomServiceError("This game has already started.");
   }
 
@@ -271,7 +271,7 @@ export function syncRoomFromBackend(
   const room: Room = {
     code: normalized,
     hostId,
-    status: roomData?.status ?? existingRoom?.status ?? "lobby",
+    status: roomData?.status ?? existingRoom?.status ?? RoomStatus.LOBBY,
     settings: {
       category: (roomData.configuration?.category as any) ?? "Comedy",
       difficulty: formattedDifficulty as any,
@@ -280,6 +280,14 @@ export function syncRoomFromBackend(
     players,
     scenes: existingRoom?.scenes ?? {},
     drawings: existingRoom?.drawings ?? {},
+    guesses: existingRoom?.guesses,
+    teamScore: existingRoom?.teamScore,
+    playerScores:
+      (roomData.configuration as any)?.player_scores ??
+      existingRoom?.playerScores,
+    roundHistory:
+      (roomData.configuration as any)?.round_history ??
+      existingRoom?.roundHistory,
     roundEndsAt: existingRoom?.roundEndsAt ?? null,
     createdAt: existingRoom?.createdAt ?? Date.now(),
   };
@@ -375,7 +383,7 @@ export async function setTeam(code: string, team: Team): Promise<void> {
   let activePlayerId: string | undefined;
 
   mutateRoom(code, (room) => {
-    if (room.status !== "lobby" && room.status !== "gallery") {
+    if (room.status !== RoomStatus.LOBBY && room.status !== RoomStatus.GALLERY) {
       throw new RoomServiceError("Teams are locked while a round is running.");
     }
 
@@ -504,6 +512,7 @@ export function applyGameStarted(data: StartGameResponse): void {
     room.scenes = {};
     room.sentence = undefined;
     room.guesses = [];
+    room.teamScore = undefined;
     room.roundEndsAt =
       typeof data.round_time === "number"
         ? data.round_time
@@ -535,7 +544,7 @@ export function applyPhaseChanged(data: PhaseChangedResponse): void {
 
 export function applyRoundFinished(data: RoundFinishedResponse): void {
   mutateRoom(data.room_code, (room) => {
-    room.status = "gallery";
+    room.status = RoomStatus.GALLERY;
     room.roundEndsAt = null;
     room.sentence = data.sentence;
     room.scenes = { ...room.scenes, ...(data.scenes ?? {}) };
@@ -543,6 +552,16 @@ export function applyRoundFinished(data: RoundFinishedResponse): void {
       room.drawings = { ...room.drawings, ...data.drawings };
     }
     room.guesses = data.guesses ?? [];
+    room.teamScore =
+      typeof data.team_score === "number"
+        ? Math.round(data.team_score)
+        : undefined;
+    if (data.player_scores) {
+      room.playerScores = data.player_scores;
+    }
+    if (data.round_history) {
+      room.roundHistory = data.round_history;
+    }
   });
 }
 
@@ -554,13 +573,17 @@ export async function submitDrawing(
 
   mutateRoom(code, (room) => {
     if (
-      (room.status !== "drawing" && room.status !== "guessing") ||
+      (room.status !== RoomStatus.DRAWING &&
+        room.status !== RoomStatus.GUESSING) ||
       room.roundEndsAt === null
     ) {
       throw new RoomServiceError("The drawing phase is over.");
     }
 
-    if (room.status === "drawing" && Date.now() > room.roundEndsAt + ROUND_GRACE_MS) {
+    if (
+      room.status === RoomStatus.DRAWING &&
+      Date.now() > room.roundEndsAt + ROUND_GRACE_MS
+    ) {
       throw new RoomServiceError("Time is up.");
     }
 
@@ -591,7 +614,7 @@ export async function submitDrawing(
  */
 export async function finishRound(code: string): Promise<void> {
   mutateRoom(code, (room) => {
-    if (room.status !== "drawing" || room.roundEndsAt === null) {
+    if (room.status !== RoomStatus.DRAWING || room.roundEndsAt === null) {
       return false;
     }
 
@@ -607,7 +630,7 @@ export async function finishRound(code: string): Promise<void> {
       return false;
     }
 
-    room.status = "gallery";
+    room.status = RoomStatus.GALLERY;
     room.roundEndsAt = null;
   });
 }
@@ -617,11 +640,11 @@ export async function resetLobby(code: string): Promise<void> {
   mutateRoom(code, (room) => {
     requireHost(room);
 
-    if (room.status !== "gallery") {
+    if (room.status !== RoomStatus.GALLERY) {
       return false;
     }
 
-    room.status = "lobby";
+    room.status = RoomStatus.LOBBY;
     room.scenes = {};
     room.drawings = {};
     room.roundEndsAt = null;
