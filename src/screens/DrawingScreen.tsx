@@ -104,7 +104,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
   }, [room.roundEndsAt, room.status, room.code]);
 
   return (
-    <div className="space-y-7 py-2">
+    <div className="app-screen space-y-7 py-2">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
 

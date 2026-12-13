@@ -46,7 +46,7 @@ export default function TeamPanel({ team, players, hostId, currentPlayerId }: Te
           No one here yet
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="motion-stagger space-y-2">
           {players.map((player) => (
             <li
               key={player.id}

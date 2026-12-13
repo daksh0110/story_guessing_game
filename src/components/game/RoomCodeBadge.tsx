@@ -23,7 +23,7 @@ export default function RoomCodeBadge({ code }: RoomCodeBadgeProps) {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-ink px-5 py-5 text-white shadow-lg shadow-ink/10 sm:px-6">
+    <div className="motion-card flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-ink px-5 py-5 text-white shadow-lg shadow-ink/10 sm:px-6">
       <div>
         <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-white/55">Room code</p>
         <p

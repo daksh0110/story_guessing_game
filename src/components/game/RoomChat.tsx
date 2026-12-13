@@ -221,7 +221,7 @@ export default function RoomChat({
               <div
                 key={msg.id}
                 className={clsx(
-                  "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm",
+                  "motion-message max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm",
                   isMe
                     ? "self-end bg-ink text-white"
                     : "self-start border border-ink/10 bg-white text-ink",

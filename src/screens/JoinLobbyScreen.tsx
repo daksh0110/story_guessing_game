@@ -82,7 +82,7 @@ export default function JoinLobbyScreen({
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-8 py-6">
+    <div className="app-screen mx-auto max-w-xl space-y-8 py-6">
       <div>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
           Join a lobby
