@@ -167,7 +167,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
   };
   return (
     <div
-      className={clsx("grid", "gap-7", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
+      className={clsx("app-screen", "grid", "gap-7", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
     >
       <div className="space-y-6">
         <Card className="space-y-5 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
@@ -232,7 +232,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
             </p>
           </div>
 
-          <div className={clsx("grid", "gap-4", "sm:grid-cols-2")}>
+          <div className={clsx("motion-stagger", "grid", "gap-4", "sm:grid-cols-2")} >
             <TeamPanel
               team="artists"
               players={artists}
