@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { useJoinRoomMutation } from "@/services/api/roomApi";
-import { syncRoomFromBackend, setTeam } from "@/services/roomService";
+import { syncRoomFromBackend } from "@/services/roomService";
 import { useAppDispatch } from "@/store";
 import { setRoom } from "@/store/slices/gameSlice";
 import { getSocketId, joinSocketRoom } from "@/utils/socket";
@@ -70,7 +70,6 @@ export default function JoinLobbyScreen({
 
       if (response.success && response.data) {
         syncRoomFromBackend(response.data, response.data.current_player);
-        setTeam(response.data.code, role).catch(() => {});
         dispatch(setRoom(response.data));
         joinSocketRoom(response.data.code, response.data.current_player?.id);
         navigateTo(`/lobby/${response.data.code}`);
