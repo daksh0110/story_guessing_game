@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import type { Room } from "@/types/game";
 import { getCurrentPlayerId, startGame, setTeam, leaveRoom } from "@/services/roomService";
 import { navigateTo } from "@/hooks/useHashRoute";
+import { useAppDispatch } from "@/store";
+import { clearSession } from "@/store/slices/gameSlice";
 import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -18,6 +20,7 @@ type GalleryScreenProps = {
 };
 
 export default function GalleryScreen({ room }: GalleryScreenProps) {
+  const dispatch = useAppDispatch();
   const playerId = getCurrentPlayerId();
   const isHost = room.hostId === playerId;
   const me = room.players.find((player) => player.id === playerId);
@@ -76,7 +79,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
-          <span className="rounded-full bg-sun px-3 py-1 text-ink">{room.settings.category}</span>
+          <span className="rounded-full bg-sun px-3 py-1">{room.settings.category}</span>
           <span className="rounded-full bg-white/10 px-3 py-1 text-white">{room.settings.difficulty}</span>
           <span className="rounded-full bg-white/10 px-3 py-1 text-white">
             {room.players.length} / {room.settings.maxPlayers} players
@@ -268,6 +271,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
             variant="ghost"
             onClick={async () => {
               await leaveRoom(room.code);
+              dispatch(clearSession());
               navigateTo("/");
             }}
           >
