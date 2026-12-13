@@ -63,7 +63,7 @@ export default function HomeScreen() {
         </ol>
       </section>
 
-      <Card className="relative overflow-hidden border-0 bg-ink p-6 text-white shadow-[0_28px_80px_-30px_rgba(25,35,31,.55)] sm:p-8"><div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[28px] border-white/5" /><div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-teal/20 blur-3xl" />
+      <Card className="relative overflow-hidden border-0 !bg-ink !text-white p-6 shadow-[0_28px_80px_-30px_rgba(25,35,31,.55)] sm:p-8"><div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[28px] border-white/5" /><div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-teal/20 blur-3xl" />
         <form onSubmit={handleSubmit} className="relative space-y-6">
           <div>
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[.24em] text-sun">First, the introductions</p><h2 className="font-display text-3xl font-bold tracking-tight">Who is in the story?</h2>
@@ -89,7 +89,7 @@ export default function HomeScreen() {
               Create a lobby
             </Button>
 
-            <Button variant="ghost" block onClick={() => continueTo("/join")} className="border-white/15 bg-white/10 py-3.5 text-white hover:border-white/30 hover:bg-white/15">
+            <Button variant="ghost" block onClick={() => continueTo("/join")} className="!border-white/15 !bg-white/10 !text-white py-3.5 hover:!border-white/30 hover:!bg-white/15">
               Join a lobby
             </Button>
           </div>
