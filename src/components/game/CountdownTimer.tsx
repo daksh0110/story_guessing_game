@@ -19,6 +19,7 @@ export default function CountdownTimer({ seconds }: CountdownTimerProps) {
       aria-label={`${seconds} seconds left`}
       className={clsx(
         "flex items-center gap-2 rounded-2xl px-5 py-3 font-display text-3xl font-bold tabular-nums shadow-sm",
+        urgent && "motion-urgent",
         urgent ? "bg-coral text-white shadow-lg shadow-coral/25" : "border border-ink/10 bg-white",
       )}
     >
