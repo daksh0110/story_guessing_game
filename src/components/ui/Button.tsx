@@ -28,6 +28,7 @@ export default function Button({
       className={clsx(
         "inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold tracking-wide transition duration-200",
         "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+        "whitespace-normal text-center leading-snug",
         "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-teal",
         variantClasses[variant],
         block && "w-full",
