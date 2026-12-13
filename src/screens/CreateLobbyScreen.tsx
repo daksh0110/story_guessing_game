@@ -73,7 +73,7 @@ export default function CreateLobbyScreen() {
   };
 
   return (
-    <div className={clsx("mx-auto", "max-w-3xl", "space-y-8", "py-4")}>
+    <div className={clsx("app-screen", "mx-auto", "max-w-3xl", "space-y-8", "py-4")}>
       <div>
         <h1
           className={clsx(
