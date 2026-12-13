@@ -108,7 +108,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
             </Button>
             <Button
               variant={me.team === "guessers" ? "secondary" : "ghost"}
-              className="px-4 py-2 text-sm"
+              className="px-3 py-2 text-xs sm:px-4 sm:text-sm"
               disabled={me.ready || busy}
               onClick={() => handleRoleChange("guessers")}
             >
@@ -216,7 +216,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
                 {room.roundHistory.map((r) => (
                   <li
                     key={r.round_number}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 rounded-lg bg-paper px-3 py-1.5 text-xs sm:text-sm"
                   >
                     <span className="font-semibold text-ink">
                       Round {r.round_number}
