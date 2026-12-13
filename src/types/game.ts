@@ -26,6 +26,13 @@ export const RoomStatus = {
 
 export type RoomStatus = (typeof RoomStatus)[keyof typeof RoomStatus];
 
+export const ChatScope = {
+  TEAM: "team",
+  ROOM: "room",
+} as const;
+
+export type ChatScope = (typeof ChatScope)[keyof typeof ChatScope];
+
 export type RoomSettings = {
   category: Category;
   difficulty: Difficulty;

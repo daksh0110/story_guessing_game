@@ -1,4 +1,5 @@
 import { io, type Socket } from "socket.io-client";
+import type { ChatScope } from "@/types/game";
 
 const backendUrl =
   import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
@@ -160,7 +161,13 @@ export function updateRoomSettingsSocket(
 
 export function sendChatMessageSocket(
   code: string,
-  payload: { id: string; player_id?: number; name: string; text: string },
+  payload: {
+    id: string;
+    player_id?: number;
+    name: string;
+    text: string;
+    scope?: ChatScope;
+  },
 ): void {
   if (socket.connected) {
     socket.emit("room.chat_message", {

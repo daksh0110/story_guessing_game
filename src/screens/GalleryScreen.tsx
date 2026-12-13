@@ -2,6 +2,8 @@ import { useCallback, useState } from "react";
 import type { Room } from "@/types/game";
 import { getCurrentPlayerId, startGame, setTeam, leaveRoom } from "@/services/roomService";
 import { navigateTo } from "@/hooks/useHashRoute";
+import { useAppDispatch } from "@/store";
+import { clearSession } from "@/store/slices/gameSlice";
 import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -18,6 +20,7 @@ type GalleryScreenProps = {
 };
 
 export default function GalleryScreen({ room }: GalleryScreenProps) {
+  const dispatch = useAppDispatch();
   const playerId = getCurrentPlayerId();
   const isHost = room.hostId === playerId;
   const me = room.players.find((player) => player.id === playerId);
@@ -268,6 +271,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
             variant="ghost"
             onClick={async () => {
               await leaveRoom(room.code);
+              dispatch(clearSession());
               navigateTo("/");
             }}
           >

@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { PlayerData, RoomData } from "@/types/api";
+import type { ChatScope } from "@/types/game";
 
 export interface ChatMessage {
   id: string;
@@ -7,6 +8,7 @@ export interface ChatMessage {
   playerId?: number;
   senderName?: string;
   text: string;
+  scope?: ChatScope;
   sentAt: number;
 }
 
@@ -121,6 +123,17 @@ export const gameSlice = createSlice({
     },
     addChatMessage: (state, action: PayloadAction<ChatMessage>) => {
       if (state.messages.some((m) => m.id === action.payload.id)) {
+        return;
+      }
+      if (
+        action.payload.kind === "system" &&
+        state.messages.some(
+          (m) =>
+            m.kind === "system" &&
+            m.text === action.payload.text &&
+            Math.abs(m.sentAt - action.payload.sentAt) < 2000,
+        )
+      ) {
         return;
       }
       state.messages.push(action.payload);

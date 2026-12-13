@@ -357,20 +357,22 @@ export async function setReady(code: string): Promise<void> {
       : undefined;
 
   if (numId !== undefined) {
-    setPlayerReadySocket(code, numId, newReady);
-
-    const backendUrl =
-      import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
-    fetch(
-      `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/ready`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ready: newReady }),
-      },
-    ).catch((err) => {
-      console.warn("Could not sync ready state to backend:", err);
-    });
+    if (socket.connected) {
+      setPlayerReadySocket(code, numId, newReady);
+    } else {
+      const backendUrl =
+        import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+      fetch(
+        `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/ready`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ready: newReady }),
+        },
+      ).catch((err) => {
+        console.warn("Could not sync ready state to backend:", err);
+      });
+    }
   }
 }
 
@@ -401,20 +403,22 @@ export async function setTeam(code: string, team: Team): Promise<void> {
       : undefined;
 
   if (numId !== undefined) {
-    setPlayerRoleSocket(code, numId, team);
-
-    const backendUrl =
-      import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
-    fetch(
-      `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/role`,
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: team }),
-      },
-    ).catch((err) => {
-      console.warn("Could not sync role to backend:", err);
-    });
+    if (socket.connected) {
+      setPlayerRoleSocket(code, numId, team);
+    } else {
+      const backendUrl =
+        import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+      fetch(
+        `${backendUrl}/rooms/${encodeURIComponent(code)}/players/${numId}/role`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role: team }),
+        },
+      ).catch((err) => {
+        console.warn("Could not sync role to backend:", err);
+      });
+    }
   }
 }
 
@@ -435,7 +439,10 @@ export async function updateRoomSettings(
     payload.difficulty = settings.difficulty.toLowerCase();
   if (settings.maxPlayers) payload.max_players = settings.maxPlayers;
 
-  updateRoomSettingsSocket(code, payload);
+  if (socket.connected) {
+    updateRoomSettingsSocket(code, payload);
+    return getRoom(code);
+  }
 
   const backendUrl =
     import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
@@ -641,23 +648,21 @@ export async function leaveRoom(code: string): Promise<void> {
   const numId =
     playerId && !isNaN(Number(playerId)) ? Number(playerId) : undefined;
 
-  // 1. Notify socket server to leave room and broadcast
   if (numId) {
-    leaveSocketRoom(code, numId).catch(() => {});
-  }
-
-  // 2. Call backend leave endpoint
-  if (numId) {
-    try {
-      const backendUrl =
-        import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
-      await fetch(`${backendUrl}/rooms/${encodeURIComponent(code)}/leave`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_id: numId }),
-      });
-    } catch (err) {
-      console.warn("Could not call leave endpoint on backend:", err);
+    if (socket.connected) {
+      await leaveSocketRoom(code, numId).catch(() => {});
+    } else {
+      try {
+        const backendUrl =
+          import.meta.env.VITE_BACKEND_URL ?? "http://localhost:8000";
+        await fetch(`${backendUrl}/rooms/${encodeURIComponent(code)}/leave`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ player_id: numId }),
+        });
+      } catch (err) {
+        console.warn("Could not call leave endpoint on backend:", err);
+      }
     }
   }
 
