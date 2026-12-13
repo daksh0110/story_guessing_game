@@ -54,7 +54,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="space-y-7 py-2">
+    <div className="app-screen space-y-7 py-2">
       <Card className="relative overflow-hidden border-0 !bg-ink !text-white shadow-[0_24px_70px_-32px_rgba(25,35,31,.6)] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -235,7 +235,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </Card>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="motion-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {artists.map((artist) => {
           const strokes = room.drawings[artist.id];
           const caption = room.scenes[artist.id];
