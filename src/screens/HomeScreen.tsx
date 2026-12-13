@@ -36,25 +36,25 @@ export default function HomeScreen() {
   };
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-      <section className="space-y-6">
-        <p className="inline-flex rounded-full bg-sun px-3 py-1 text-sm font-semibold">
+    <div className="grid items-center gap-10 py-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:py-12">
+      <section className="relative space-y-7">
+        <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.14em] text-teal shadow-sm"><span className="h-2 w-2 rounded-full bg-coral" />
           A party game for drawers and detectives
         </p>
 
-        <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">
-          Draw the story. Crack the story.
+        <h1 className="max-w-2xl font-display text-5xl font-bold leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-7xl">
+          One story. A thousand ways to draw it.
         </h1>
 
-        <p className="max-w-prose text-lg text-muted">
+        <p className="max-w-xl text-base leading-8 text-muted sm:text-lg">
           Teams work from hidden fragments of one story. Artists draw their piece blind,
           and guessers piece the whole thing together from the drawings alone.
         </p>
 
-        <ol className="space-y-3">
+        <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
           {HOW_IT_WORKS.map((step, index) => (
-            <li key={step} className="flex gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal font-semibold text-white">
+            <li key={step} className="flex items-start gap-3 rounded-2xl border border-ink/5 bg-white/70 p-3 shadow-sm sm:flex-col sm:p-4 lg:flex-row lg:p-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink font-display text-sm font-bold text-sun">
                 {index + 1}
               </span>
               <span className="pt-1">{step}</span>
@@ -63,11 +63,11 @@ export default function HomeScreen() {
         </ol>
       </section>
 
-      <Card>
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <Card className="relative overflow-hidden border-0 bg-ink p-6 text-white shadow-[0_28px_80px_-30px_rgba(25,35,31,.55)] sm:p-8"><div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[28px] border-white/5" /><div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-teal/20 blur-3xl" />
+        <form onSubmit={handleSubmit} className="relative space-y-6">
           <div>
-            <h2 className="font-display text-2xl font-semibold">Who's playing?</h2>
-            <p className="text-sm text-muted">Pick a name your friends will recognize.</p>
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[.24em] text-sun">First, the introductions</p><h2 className="font-display text-3xl font-bold tracking-tight">Who is in the story?</h2>
+            <p className="text-sm text-white/60">Pick a name your friends will recognize.</p>
           </div>
 
           <TextField
@@ -85,11 +85,11 @@ export default function HomeScreen() {
           />
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Button type="submit" block>
+            <Button type="submit" block className="bg-coral py-3.5 shadow-lg shadow-coral/20 hover:bg-coral-dark">
               Create a lobby
             </Button>
 
-            <Button variant="secondary" block onClick={() => continueTo("/join")}>
+            <Button variant="ghost" block onClick={() => continueTo("/join")} className="border-white/15 bg-white/10 py-3.5 text-white hover:border-white/30 hover:bg-white/15">
               Join a lobby
             </Button>
           </div>
