@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useRoom } from "@/hooks/useRoom";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { getCurrentPlayerId } from "@/services/roomService";
+import { RoomStatus } from "@/types/game";
 import Button from "@/components/ui/Button";
 import StatusCard from "@/components/layout/StatusCard";
 import DrawingScreen from "@/screens/DrawingScreen";
@@ -18,7 +19,7 @@ export default function GameScreen({ code }: GameScreenProps) {
 
   // A host who resets the room sends everyone back to the lobby.
   useEffect(() => {
-    if (room?.status === "lobby") {
+    if (room?.status === RoomStatus.LOBBY) {
       navigateTo(`/lobby/${room.code}`);
     }
   }, [room]);
@@ -46,13 +47,15 @@ export default function GameScreen({ code }: GameScreenProps) {
     );
   }
 
-  if (room.status === "drawing" || room.status === "guessing") {
-    return <DrawingScreen room={room} />;
+  switch (room.status) {
+    case RoomStatus.PLANNING:
+    case RoomStatus.DRAWING:
+    case RoomStatus.GUESSING:
+      return <DrawingScreen room={room} />;
+    case RoomStatus.GALLERY:
+      return <GalleryScreen room={room} />;
+    case RoomStatus.LOBBY:
+    default:
+      return <StatusCard title="Heading back to the lobby…" />;
   }
-
-  if (room.status === "gallery") {
-    return <GalleryScreen room={room} />;
-  }
-
-  return <StatusCard title="Heading back to the lobby…" />;
 }

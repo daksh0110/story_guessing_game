@@ -14,7 +14,7 @@ import { getStartBlocker } from "@/utils/lobbyRules";
 import { getErrorMessage } from "@/utils/errors";
 import { isValidUsername } from "@/utils/validation";
 import { socket, joinSocketRoom } from "@/utils/socket";
-import type { Player, Team } from "@/types/game";
+import { RoomStatus, type Player, type Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import OptionGroup from "@/components/ui/OptionGroup";
@@ -88,7 +88,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
 
   // Everyone moves into the game once the host starts it.
   useEffect(() => {
-    if (room && room.status !== "lobby") {
+    if (room && room.status !== RoomStatus.LOBBY) {
       navigateTo(`/game/${room.code}`);
     }
   }, [room]);

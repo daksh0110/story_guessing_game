@@ -99,20 +99,20 @@ export interface StartGamePlayerData {
 }
 export interface StartGameResponse {
   room_code: string;
-  status: "lobby" | "drawing" | "guessing" | "gallery";
+  status: RoomStatus;
   round_time: string | number; 
   players_data: StartGamePlayerData[];
 }
 
 export interface PhaseChangedResponse {
   room_code: string;
-  status: "lobby" | "drawing" | "guessing" | "gallery";
+  status: RoomStatus;
   round_ends_at: string | number;
 }
 
 export interface RoundFinishedResponse {
   room_code: string;
-  status: "gallery";
+  status: RoomStatus;
   sentence: string;
   scenes: Record<string, string>;
   drawings: Record<string, any[]>;
@@ -120,5 +120,13 @@ export interface RoundFinishedResponse {
     player_id: number;
     name: string;
     guess: string;
+    score?: number;
+  }>;
+  team_score?: number;
+  player_scores?: Record<string, number>;
+  round_history?: Array<{
+    round_number: number;
+    sentence: string;
+    team_score: number;
   }>;
 }

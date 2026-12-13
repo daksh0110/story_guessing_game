@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
-import type { Player, RoomStatus } from "@/types/game";
+import { RoomStatus, type Player } from "@/types/game";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { addChatMessage } from "@/store/slices/gameSlice";
 import {
   sendChatMessageSocket,
+  socket,
   submitFinalGuessSocket,
 } from "@/utils/socket";
 import { createId } from "@/utils/id";
@@ -28,13 +29,52 @@ export default function RoomChat({
   const [submittingGuess, setSubmittingGuess] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef(text);
+  const hasSubmittedGuessRef = useRef(false);
 
   const isGuesser = currentPlayer?.team === "guessers";
-  const canSubmitGuess = roomStatus === "guessing" && isGuesser;
+  const canSubmitGuess = roomStatus === RoomStatus.GUESSING && isGuesser;
+  const isTeamScoped =
+    roomStatus === RoomStatus.PLANNING ||
+    roomStatus === RoomStatus.DRAWING ||
+    roomStatus === RoomStatus.GUESSING;
+
+  useEffect(() => {
+    textRef.current = text;
+  }, [text]);
+
+  useEffect(() => {
+    if (roomStatus !== RoomStatus.GUESSING) {
+      hasSubmittedGuessRef.current = false;
+    }
+  }, [roomStatus]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
+
+  useEffect(() => {
+    const handleRequestFinalGuess = () => {
+      if (!canSubmitGuess || hasSubmittedGuessRef.current) return;
+      const draft = textRef.current.trim();
+      if (!draft) return;
+
+      hasSubmittedGuessRef.current = true;
+      submitFinalGuessSocket(roomCode, draft)
+        .then((res) => {
+          if (res?.success) {
+            setText("");
+            setFeedback("Final guess auto-submitted!");
+          }
+        })
+        .catch(() => {});
+    };
+
+    socket.on("round.request_final_guess", handleRequestFinalGuess);
+    return () => {
+      socket.off("round.request_final_guess", handleRequestFinalGuess);
+    };
+  }, [canSubmitGuess, roomCode]);
 
   const handleSendChat = (event: FormEvent) => {
     event.preventDefault();
@@ -83,6 +123,8 @@ export default function RoomChat({
         return;
       }
 
+      hasSubmittedGuessRef.current = true;
+
       dispatch(
         addChatMessage({
           id: createId(),
@@ -102,8 +144,20 @@ export default function RoomChat({
 
   return (
     <Card className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-semibold">Room Chat</h2>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-lg font-semibold">Room Chat</h2>
+          <span
+            className={clsx(
+              "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+              isTeamScoped
+                ? "bg-sun text-ink"
+                : "bg-ink/5 text-muted",
+            )}
+          >
+            {isTeamScoped ? "Team Only" : "Everyone"}
+          </span>
+        </div>
         {canSubmitGuess && (
           <span className="rounded-full bg-teal/15 px-2.5 py-0.5 text-xs font-semibold text-teal-dark">
             Guessing Open

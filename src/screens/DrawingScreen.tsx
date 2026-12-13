@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Room } from "@/types/game";
+import { RoomStatus, type Room } from "@/types/game";
 import type { Stroke } from "@/types/drawing";
 import {
   finishRound,
@@ -68,14 +68,14 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
       return;
     }
 
-    if (room.status === "guessing" || secondsLeft === 0) {
+    if (room.status === RoomStatus.GUESSING || secondsLeft === 0) {
       submitDrawing(room.code, strokesRef.current).catch(() => {});
     }
   }, [isArtist, submitted, room.code, room.status, room.roundEndsAt, secondsLeft]);
 
   // Fallback: end the round locally only if still in drawing phase after timer + grace.
   useEffect(() => {
-    if (room.roundEndsAt === null || room.status !== "drawing") {
+    if (room.roundEndsAt === null || room.status !== RoomStatus.DRAWING) {
       return;
     }
 
@@ -118,7 +118,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <Card className="space-y-4">
             <DrawingCanvas
-              readOnly={submitted || timeUp || room.status === "guessing"}
+              readOnly={submitted || timeUp || room.status !== RoomStatus.DRAWING}
               onChange={(strokes) => {
                 strokesRef.current = strokes;
               }}
@@ -137,9 +137,11 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
             />
 
             <p className="text-sm text-muted">
-              {room.status === "guessing" || submitted
-                ? "Time's up! Your drawing is locked in while Guessers submit their final guess."
-                : "Draw only your scene. Your drawing submits automatically when the timer ends."}
+              {room.status === RoomStatus.PLANNING
+                ? "Planning Phase: Use Team Chat to decide who draws each part before drawing unlocks!"
+                : room.status === RoomStatus.GUESSING || submitted
+                  ? "Time's up! Your drawing is locked in while Guessers submit their final guess."
+                  : "Draw your part of the scene. Your drawing submits automatically when the timer ends."}
             </p>
           </Card>
 
@@ -173,9 +175,11 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
             <p className="text-muted">
-              {room.status === "guessing"
-                ? "Time's up! Discuss in chat and click 'Submit as Final Guess' to lock in your guess."
-                : "You're guessing this round. Watch the artists' drawings appear, then rebuild the story."}
+              {room.status === RoomStatus.PLANNING
+                ? "Drawers are planning their strategy! Get ready to watch and guess."
+                : room.status === RoomStatus.GUESSING
+                  ? "Time's up! Discuss in chat and click 'Submit as Final Guess' to lock in your guess."
+                  : "You're guessing this round. Watch the artists' drawings appear, then rebuild the story."}
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -184,8 +188,8 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                   key={artist.id}
                   name={artist.name}
                   strokes={strokesFor(artist.id)}
-                  badge={badgeFor(artist.id)}
-                  placeholder="Still drawing…"
+                  badge={room.status === RoomStatus.PLANNING ? "Planning" : badgeFor(artist.id)}
+                  placeholder={room.status === RoomStatus.PLANNING ? "Planning strategy…" : "Still drawing…"}
                 />
               ))}
             </div>
