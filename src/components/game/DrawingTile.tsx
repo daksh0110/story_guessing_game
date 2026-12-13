@@ -52,7 +52,7 @@ export default function DrawingTile({
         )}
       </span>
 
-      <span className={clsx("block", "space-y-1", "p-4")}>
+      <span className={clsx("block", "space-y-0.5 sm:space-y-1", "p-2.5 sm:p-4")}>
         <span
           className={clsx("flex", "items-center", "justify-between", "gap-2")}
         >
@@ -76,7 +76,7 @@ export default function DrawingTile({
         </span>
 
         {caption && (
-          <span className={clsx("block", "text-sm", "text-muted")}>
+          <span className={clsx("block", "text-xs", "text-muted")}>
             {caption}
           </span>
         )}
@@ -88,7 +88,7 @@ export default function DrawingTile({
     <article
       className={clsx(
         "overflow-hidden",
-        "rounded-[1.4rem]",
+        "rounded-xl sm:rounded-[1.4rem]",
         "border",
         "border-ink/[.08]",
         "bg-white",
