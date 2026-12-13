@@ -54,12 +54,12 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="app-screen space-y-3 py-0.5 sm:space-y-4 sm:py-1">
-      <Card className="relative overflow-hidden border-0 !bg-ink !p-3.5 !text-white shadow-[0_14px_40px_-30px_rgba(25,35,31,.5)] sm:!p-5">
+    <div className="app-screen grid items-start gap-3 py-0.5 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <Card className="relative overflow-hidden border-0 !bg-ink !p-3 !text-white shadow-[0_14px_40px_-30px_rgba(25,35,31,.5)] sm:!p-4 lg:col-span-2">
         <div className="flex flex-row flex-wrap items-start justify-between gap-2.5">
           <div>
-            <p className="mb-0.5 text-[9px] font-bold uppercase tracking-[.18em] text-sun">Round complete · Story revealed</p><h1 className="font-display text-xl font-bold leading-tight tracking-tight sm:text-2xl">The comic is in!</h1>
-            <p className="mt-1 max-w-xl text-[11px] leading-4 text-white/65 sm:text-xs sm:leading-5">
+            <p className="mb-0.5 text-[9px] font-bold uppercase tracking-[.18em] text-sun">Round complete · Story revealed</p><h1 className="font-display text-lg font-bold leading-tight tracking-tight sm:text-xl">The comic is in!</h1>
+            <p className="mt-0.5 max-w-xl text-[10px] leading-4 text-white/65 sm:text-[11px] sm:leading-4">
               Every scene card is revealed. Tap a drawing to see it up close, then compare
               it with the story you guessed.
             </p>
@@ -87,6 +87,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </div>
       </Card>
 
+      <div className="min-w-0 space-y-3">
       {/* In-between game: players can choose drawer or guesser for the next round */}
       {me && (
         <Card className="flex flex-row flex-wrap items-center justify-between gap-2 !p-3 sm:!p-4">
@@ -235,7 +236,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </Card>
       )}
 
-      <section className="motion-stagger grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
+      <section className="motion-stagger grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-2">
         {artists.map((artist) => {
           const strokes = room.drawings[artist.id];
           const caption = room.scenes[artist.id];
@@ -291,11 +292,16 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </div>
       </div>
 
-      <RoomChat
-        roomCode={room.code}
-        roomStatus={room.status}
-        currentPlayer={me}
-      />
+      </div>
+
+      <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <RoomChat
+          roomCode={room.code}
+          roomStatus={room.status}
+          currentPlayer={me}
+          compact
+        />
+      </aside>
 
       <DrawingLightbox drawing={focused} onClose={closeLightbox} />
 
