@@ -198,7 +198,7 @@ export default function RoomChat({
         )}
       </div>
 
-      <div className={clsx("flex flex-col gap-2 overflow-y-auto rounded-2xl border border-ink/5 bg-paper/70 p-3", compact ? "max-h-[min(65vh,680px)] min-h-[360px]" : "max-h-72 min-h-48")}>
+      <div className={clsx("flex flex-col gap-2 overflow-y-auto rounded-2xl border border-ink/5 bg-paper/70 p-3", compact ? "max-h-[min(45vh,420px)] min-h-[220px] sm:max-h-[min(65vh,680px)] sm:min-h-[360px]" : "max-h-72 min-h-48")}>
         {messages.length === 0 ? (
           <p className="my-auto text-center text-xs text-muted">
             Lobby events and chat messages will appear here.
