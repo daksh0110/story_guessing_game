@@ -16,12 +16,14 @@ type RoomChatProps = {
   roomCode: string;
   roomStatus: RoomStatus;
   currentPlayer?: Player;
+  compact?: boolean;
 };
 
 export default function RoomChat({
   roomCode,
   roomStatus,
   currentPlayer,
+  compact = false,
 }: RoomChatProps) {
   const dispatch = useAppDispatch();
   const messages = useAppSelector((state) => state.game.messages);
@@ -148,10 +150,10 @@ export default function RoomChat({
   };
 
   return (
-    <Card className="flex flex-col gap-4 border-0 bg-white/90 shadow-[0_12px_40px_-30px_rgba(25,35,31,.35)]">
+    <Card className={clsx("flex flex-col border-0 bg-white/90 shadow-[0_12px_40px_-30px_rgba(25,35,31,.35)]", compact ? "gap-3 !p-3 sm:!p-4" : "gap-4")}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-lg font-bold tracking-tight">The conversation</h2>
+          <h2 className={clsx("font-display font-bold tracking-tight", compact ? "text-base" : "text-lg")}>The conversation</h2>
           {isTeamScoped ? (
             <div
               role="group"
@@ -196,7 +198,7 @@ export default function RoomChat({
         )}
       </div>
 
-      <div className="flex max-h-72 min-h-48 flex-col gap-2 overflow-y-auto rounded-2xl border border-ink/5 bg-paper/70 p-3">
+      <div className={clsx("flex flex-col gap-2 overflow-y-auto rounded-2xl border border-ink/5 bg-paper/70 p-3", compact ? "max-h-[min(65vh,680px)] min-h-[360px]" : "max-h-72 min-h-48")}>
         {messages.length === 0 ? (
           <p className="my-auto text-center text-xs text-muted">
             Lobby events and chat messages will appear here.
@@ -272,7 +274,7 @@ export default function RoomChat({
                 ? "Message your team…"
                 : "Say something to everyone…"
           }
-          className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-paper/40 px-4 py-3 text-sm text-ink outline-none transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/10"
+          className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-paper/40 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/10"
         />
         <Button
           type="submit"
