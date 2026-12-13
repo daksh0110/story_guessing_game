@@ -36,7 +36,7 @@ export default function HomeScreen() {
   };
 
   return (
-    <div className="grid items-center gap-10 py-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:py-12">
+    <div className="app-screen grid items-center gap-10 py-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:py-12">
       <section className="relative space-y-7">
         <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.14em] text-teal shadow-sm"><span className="h-2 w-2 rounded-full bg-coral" />
           A party game for drawers and detectives
