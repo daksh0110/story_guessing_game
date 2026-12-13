@@ -52,7 +52,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
 
   return (
     <div className="space-y-7 py-2">
-      <Card className="relative overflow-hidden border-0 bg-ink text-white shadow-[0_24px_70px_-32px_rgba(25,35,31,.6)] sm:p-8">
+      <Card className="relative overflow-hidden border-0 !bg-ink !text-white shadow-[0_24px_70px_-32px_rgba(25,35,31,.6)] sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[.24em] text-sun">Round complete · Story revealed</p><h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">The comic is in!</h1>
