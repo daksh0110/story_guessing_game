@@ -28,7 +28,7 @@ export default function TextField({
         id={inputId}
         aria-invalid={Boolean(error)}
         className={clsx(
-          "w-full rounded-2xl border bg-white px-4 py-3.5 text-base outline-none transition placeholder:text-muted/60 focus:border-teal focus:ring-4 focus:ring-teal/10",
+          "w-full rounded-2xl border bg-white px-4 py-3.5 text-base text-ink outline-none transition placeholder:text-muted/60 focus:border-teal focus:ring-4 focus:ring-teal/10",
           error ? "border-coral" : "border-ink/10",
           className,
         )}
