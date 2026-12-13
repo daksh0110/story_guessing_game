@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Room } from "@/types/game";
-import { getCurrentPlayerId, startGame, setTeam, leaveRoom } from "@/services/roomService";
+import { getCurrentPlayerId, startGame, leaveRoom } from "@/services/roomService";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { useAppDispatch } from "@/store";
 import { clearSession } from "@/store/slices/gameSlice";
@@ -45,14 +45,6 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
     }
   };
 
-  const handleRoleChange = async (team: "artists" | "guessers") => {
-    try {
-      await setTeam(room.code, team);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  };
-
   return (
     <div className="app-screen grid items-start gap-3 py-0.5 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card className="relative overflow-hidden border-0 !bg-ink !p-3 !text-white shadow-[0_14px_40px_-30px_rgba(25,35,31,.5)] sm:!p-4 lg:col-span-2">
@@ -88,37 +80,6 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
       </Card>
 
       <div className="min-w-0 space-y-3">
-      {/* In-between game: players can choose drawer or guesser for the next round */}
-      {me && (
-        <Card className="flex flex-row flex-wrap items-center justify-between gap-2 !p-3 sm:!p-4">
-          <div>
-            <h3 className="font-display text-xs font-semibold sm:text-sm">Your role for the next round</h3>
-            <p className="text-[10px] leading-4 text-muted sm:text-[11px]">
-              Switch between Drawer and Guesser before the next round begins.
-            </p>
-          </div>
-
-          <div className="grid w-auto min-w-[148px] grid-cols-2 gap-1.5 sm:min-w-0">
-            <Button
-              variant={me.team === "artists" ? "primary" : "ghost"}
-              className="px-2.5 py-1.5 text-[11px] sm:px-3 sm:text-xs"
-              disabled={me.ready || busy}
-              onClick={() => handleRoleChange("artists")}
-            >
-              Drawer
-            </Button>
-            <Button
-              variant={me.team === "guessers" ? "secondary" : "ghost"}
-              className="px-3 py-2 text-xs sm:px-4 sm:text-sm"
-              disabled={me.ready || busy}
-              onClick={() => handleRoleChange("guessers")}
-            >
-              Guesser
-            </Button>
-          </div>
-        </Card>
-      )}
-
       {(room.sentence || (room.guesses && room.guesses.length > 0)) && (
         <Card className="space-y-2 !p-3 sm:!p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
