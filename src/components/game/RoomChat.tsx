@@ -143,10 +143,10 @@ export default function RoomChat({
   };
 
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4 border-0 bg-white/90 shadow-[0_12px_40px_-30px_rgba(25,35,31,.35)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-lg font-semibold">Room Chat</h2>
+          <h2 className="font-display text-lg font-bold tracking-tight">The conversation</h2>
           <span
             className={clsx(
               "rounded-full px-2 py-0.5 text-[11px] font-semibold",
@@ -190,7 +190,7 @@ export default function RoomChat({
               <div
                 key={msg.id}
                 className={clsx(
-                  "max-w-[85%] rounded-2xl px-3 py-2 text-sm",
+                  "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm",
                   isMe
                     ? "self-end bg-ink text-white"
                     : "self-start border border-ink/10 bg-white text-ink",
@@ -223,7 +223,7 @@ export default function RoomChat({
               ? "Chat or type your final guess…"
               : "Say something to the room…"
           }
-          className="min-w-0 flex-1 rounded-xl border-2 border-ink/15 bg-white px-3 py-2 text-sm focus-visible:outline-3 focus-visible:outline-teal"
+          className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-paper/40 px-4 py-3 text-sm outline-none transition focus:border-teal focus:bg-white focus:ring-4 focus:ring-teal/10"
         />
         <Button
           type="submit"
