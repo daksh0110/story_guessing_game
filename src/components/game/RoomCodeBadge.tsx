@@ -1,7 +1,4 @@
 import { useState } from "react";
-import Button from "@/components/ui/Button";
-import Icon from "@/components/ui/Icon";
-import copyIcon from "@/assets/svgs/icon-copy.svg";
 
 type RoomCodeBadgeProps = {
   code: string;
@@ -23,21 +20,29 @@ export default function RoomCodeBadge({ code }: RoomCodeBadgeProps) {
   };
 
   return (
-    <div className="motion-card flex flex-wrap items-center justify-between gap-4 rounded-[1.5rem] bg-ink px-5 py-5 text-white shadow-lg shadow-ink/10 sm:px-6">
+    <div className="flex flex-wrap items-center gap-4 rounded-[20px] border border-[#52B788]/30 bg-[#1B4332] px-5 py-3">
       <div>
-        <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-white/55">Room code</p>
-        <p
+        <span className="block text-[11px] font-bold uppercase tracking-[0.06em] text-[#86AF99]">
+          Room code
+        </span>
+        <span
           aria-label={`Room code ${code.split("").join(" ")}`}
-          className="font-display text-4xl font-bold tracking-[0.28em] text-sun sm:text-5xl"
+          className="font-mono text-[28px] font-bold leading-8 tracking-[0.2em] text-[#F4A261]"
         >
           {code}
-        </p>
+        </span>
       </div>
 
-      <Button variant="ghost" onClick={copyInviteLink}>
-        <Icon src={copyIcon} />
-        {copied ? "Link copied" : "Copy invite link"}
-      </Button>
+      <button
+        type="button"
+        onClick={copyInviteLink}
+        className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#012D1D] transition-colors hover:bg-[#D8F3DC]"
+      >
+        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+          {copied ? "check" : "content_copy"}
+        </span>
+        <span>{copied ? "Copied" : "Copy invite"}</span>
+      </button>
     </div>
   );
 }

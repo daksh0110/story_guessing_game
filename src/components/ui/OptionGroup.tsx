@@ -23,7 +23,7 @@ export default function OptionGroup<T extends string | number>({
 
   return (
     <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
-      <p id={labelId} className="text-sm font-semibold">
+      <p id={labelId} className="text-xs font-semibold tracking-[0.02em] text-[#1C1C17]">
         {label}
       </p>
 
@@ -40,11 +40,11 @@ export default function OptionGroup<T extends string | number>({
               disabled={disabled}
               onClick={() => onChange(option)}
               className={clsx(
-                "rounded-xl border px-4 py-2.5 text-sm font-bold transition duration-200",
+                "rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.02em] transition duration-150",
                 active
-                  ? "border-ink bg-ink text-sun shadow-md shadow-ink/10"
-                  : "border-ink/10 bg-white text-muted hover:border-teal/50 hover:text-ink",
-                disabled && "cursor-not-allowed opacity-50 hover:border-ink/15",
+                  ? "border-[#012D1D] bg-[#012D1D] text-white shadow-sm"
+                  : "border-[#C1C8C2] bg-[#F7F3EB] text-[#1C1C17] hover:bg-[#F1EDE6]",
+                disabled && "cursor-not-allowed opacity-50",
               )}
             >
               {formatOption(option)}

@@ -18,12 +18,12 @@ import { getErrorMessage } from "@/utils/errors";
 import {
   CATEGORIES,
   DIFFICULTIES,
+  DRAW_SECONDS_BY_DIFFICULTY,
   MAX_PLAYER_OPTIONS,
   ROOM_CODE_LENGTH,
 } from "@/constants/game";
 import type { Category, Difficulty, Team } from "@/types/game";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import OptionGroup from "@/components/ui/OptionGroup";
 import StatusCard from "@/components/layout/StatusCard";
 import clsx from "clsx";
@@ -131,184 +131,201 @@ export default function CreateLobbyScreen({
   };
 
   return (
-    <div className="app-screen mx-auto max-w-6xl space-y-6 py-4 sm:space-y-7 sm:py-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-[.2em] text-teal">
+    <div className="app-screen mx-auto flex max-w-6xl flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#006C48]">
           Set up your table
-        </p>
-        <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+        </span>
+        <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-[#012D1D] md:text-[40px] md:leading-[46px]">
           Create or join a lobby
         </h1>
-        <p className="max-w-2xl text-sm leading-6 text-muted sm:text-base">
+        <p className="text-base text-[#414844]">
           Set the vibe for a brand-new room, or enter a 4-letter code from your host.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-5">
-        <Card className="motion-card flex flex-col justify-between gap-6 border border-ink/10 bg-white p-5 shadow-[0_18px_55px_-34px_rgba(1,45,29,.24)] sm:p-7 lg:col-span-7">
-          <form onSubmit={handleCreate} className="flex h-full flex-col gap-6">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
-                  Create a lobby
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Set the vibe, then invite your friends with the room code.
-                </p>
-              </div>
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D8F3DC] text-xl text-teal"
-              >
-                ✦
-              </span>
-            </div>
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <article className="flex flex-col justify-between gap-6 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-6 shadow-sm md:p-8 lg:col-span-7">
+          <form onSubmit={handleCreate} className="flex h-full flex-col justify-between gap-6">
+            <div className="flex flex-col gap-6">
+              <header className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-[#012D1D]">
+                    Create a lobby
+                  </h2>
+                  <p className="text-sm text-[#414844]">
+                    Set the vibe, then invite friends with the room code.
+                  </p>
+                </div>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D8F3DC] text-[#006C48]">
+                  <span className="material-symbols-outlined text-xl" aria-hidden="true">
+                    tune
+                  </span>
+                </div>
+              </header>
 
-            <div className="space-y-2">
-              <label htmlFor="category" className="block text-sm font-semibold text-ink">
-                Story category
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold tracking-[0.02em] text-[#1C1C17]">
+                  Story category
+                </span>
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value as Category)}
+                  className="w-full rounded-2xl border border-[#C1C8C2] bg-[#F7F3EB] px-4 py-3 text-base text-[#1C1C17] outline-none focus:border-[#012D1D] focus:ring-2 focus:ring-[#52B788]/30"
+                >
+                  {CATEGORIES.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <select
-                id="category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value as Category)}
-                className="w-full rounded-xl border border-ink/15 bg-[#F7F3EB] px-4 py-3 text-base text-ink outline-none transition focus:border-teal focus:ring-2 focus:ring-teal/15"
-              >
-                {CATEGORIES.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <OptionGroup
-              label="Drawing difficulty"
-              options={DIFFICULTIES}
-              value={difficulty}
-              onChange={setDifficulty}
-            />
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <OptionGroup
-                label="Max players"
-                options={MAX_PLAYER_OPTIONS}
-                value={maxPlayers}
-                formatOption={(num) => String(num)}
-                onChange={setMaxPlayers}
-              />
 
               <OptionGroup
-                label="Your starting role"
-                options={ROLE_OPTIONS}
-                value={role}
-                formatOption={(selectedRole) => ROLE_LABELS[selectedRole]}
-                onChange={setRole}
+                label="Drawing difficulty"
+                options={DIFFICULTIES}
+                value={difficulty}
+                formatOption={(diff) => `${diff} (${DRAW_SECONDS_BY_DIFFICULTY[diff]}s)`}
+                onChange={setDifficulty}
               />
-            </div>
 
-            {createError && (
-              <p role="alert" className="text-sm font-medium text-coral-dark">
-                {createError}
-              </p>
-            )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <OptionGroup
+                  label="Max players"
+                  options={MAX_PLAYER_OPTIONS}
+                  value={maxPlayers}
+                  formatOption={(num) => String(num)}
+                  onChange={setMaxPlayers}
+                />
 
-            <div className="mt-auto flex flex-col-reverse justify-end gap-3 border-t border-ink/10 pt-4 sm:flex-row">
-              <Button variant="ghost" onClick={() => navigateTo("/")}>
-                Back
-              </Button>
-              <Button type="submit" disabled={creating} className="sm:min-w-44">
-                {creating ? "Creating…" : "Create lobby"}
-              </Button>
-            </div>
-          </form>
-        </Card>
-
-        <Card className="motion-card flex flex-col justify-between gap-6 overflow-hidden border-0 !bg-ink p-5 !text-white shadow-[0_22px_55px_-32px_rgba(1,45,29,.5)] sm:p-7 lg:col-span-5">
-          <form onSubmit={handleJoin} className="flex h-full flex-col gap-6">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-xl font-bold !text-white sm:text-2xl">
-                  Join a lobby
-                </h2>
-                <p className="mt-1 text-sm text-white/70">
-                  Ask the host for the 4-letter room code.
-                </p>
+                <OptionGroup
+                  label="Your starting role"
+                  options={ROLE_OPTIONS}
+                  value={role}
+                  formatOption={(selectedRole) => ROLE_LABELS[selectedRole]}
+                  onChange={setRole}
+                />
               </div>
-              <span
-                aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-xl text-[#52B788]"
-              >
-                ↗
-              </span>
-            </div>
 
-            <div className="space-y-2">
-              <label htmlFor="join-room-code" className="block text-sm font-semibold text-white">
-                Room code
-              </label>
-              <input
-                id="join-room-code"
-                name="roomCode"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={ROOM_CODE_LENGTH}
-                placeholder="A B C D"
-                value={joinCode}
-                onChange={(event) => {
-                  setJoinCode(normalizeRoomCode(event.target.value));
-                  setJoinError(null);
-                }}
-                aria-invalid={Boolean(joinError)}
-                className="w-full rounded-xl border-2 border-[#52B788]/50 bg-white px-4 py-4 text-center font-mono text-2xl font-bold uppercase tracking-[.35em] text-ink outline-none placeholder:text-ink/25 focus:border-[#52B788] focus:ring-4 focus:ring-[#52B788]/20 sm:text-3xl"
-              />
-              {joinError && (
-                <p role="alert" className="text-sm font-medium text-[#FFDAD6]">
-                  {joinError}
+              {createError && (
+                <p role="alert" className="text-sm font-semibold text-[#BA1A1A]">
+                  {createError}
                 </p>
               )}
             </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-semibold text-white">Preferred role</p>
-              <div role="radiogroup" aria-label="Preferred role" className="grid grid-cols-2 gap-2">
-                {ROLE_OPTIONS.map((option) => {
-                  const selected = joinRole === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setJoinRole(option)}
-                      className={clsx(
-                        "inline-flex items-center justify-center rounded-full border px-3 py-2.5 text-sm font-bold transition",
-                        selected
-                          ? "border-[#D8F3DC] bg-[#D8F3DC] text-ink shadow-sm"
-                          : "border-white/20 bg-white/10 text-white hover:bg-white/15",
-                      )}
-                    >
-                      {ROLE_LABELS[option]}
-                    </button>
-                  );
-                })}
+            <footer className="flex flex-col-reverse items-center justify-end gap-2 border-t border-[#C1C8C2]/40 pt-4 sm:flex-row">
+              <Button variant="ghost" onClick={() => navigateTo("/")} className="w-full sm:w-auto">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  arrow_back
+                </span>
+                <span>Back</span>
+              </Button>
+              <Button type="submit" disabled={creating} className="w-full px-7 py-3.5 sm:w-auto">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  rocket_launch
+                </span>
+                <span>{creating ? "Creating…" : "Create lobby"}</span>
+              </Button>
+            </footer>
+          </form>
+        </article>
+
+        <article className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#012D1D] p-6 text-white shadow-md md:p-8 lg:col-span-5">
+          <form onSubmit={handleJoin} className="flex h-full flex-col justify-between gap-6">
+            <div className="flex flex-col gap-6">
+              <header className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-white">
+                    Join a lobby
+                  </h2>
+                  <p className="text-sm text-[#86AF99]">
+                    Ask the host for the 4-letter room code.
+                  </p>
+                </div>
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-[#52B788]">
+                  <span className="material-symbols-outlined text-xl" aria-hidden="true">
+                    key
+                  </span>
+                </div>
+              </header>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold tracking-[0.02em] text-white">
+                  Room code
+                </span>
+                <input
+                  id="join-room-code"
+                  name="roomCode"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  maxLength={ROOM_CODE_LENGTH}
+                  placeholder="A B C D"
+                  value={joinCode}
+                  onChange={(event) => {
+                    setJoinCode(normalizeRoomCode(event.target.value));
+                    setJoinError(null);
+                  }}
+                  aria-invalid={Boolean(joinError)}
+                  className="w-full rounded-2xl border-2 border-[#52B788]/50 bg-white px-4 py-4 text-center font-mono text-[28px] font-bold uppercase tracking-widest text-[#012D1D] placeholder:text-[#717973]/50 focus:border-[#52B788] focus:outline-none focus:ring-2 focus:ring-[#52B788]/40"
+                />
+                {joinError && (
+                  <p role="alert" className="text-xs font-semibold text-[#FFDAD6]">
+                    {joinError}
+                  </p>
+                )}
+              </label>
+
+              <div className="flex flex-col gap-1.5">
+                <p className="text-xs font-semibold tracking-[0.02em] text-white">
+                  Preferred role
+                </p>
+                <div role="radiogroup" aria-label="Preferred role" className="flex gap-2">
+                  {ROLE_OPTIONS.map((option) => {
+                    const selected = joinRole === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setJoinRole(option)}
+                        className={clsx(
+                          "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold transition",
+                          selected
+                            ? "bg-[#D8F3DC] text-[#012D1D] shadow-sm"
+                            : "border border-[#52B788]/30 bg-[#1B4332] text-white hover:bg-[#1B4332]/80",
+                        )}
+                      >
+                        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                          {option === "artists" ? "brush" : "search"}
+                        </span>
+                        <span>{ROLE_LABELS[option]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="mt-auto border-t border-white/15 pt-4">
+            <footer className="border-t border-white/15 pt-4">
               <Button
                 type="submit"
                 block
                 disabled={joining}
-                className="!bg-[#D8F3DC] !text-ink shadow-sm hover:!bg-[#B7E4C7]"
+                className="bg-[#D8F3DC] py-3.5 text-[#012D1D] hover:bg-[#92F7C3]"
               >
-                {joining ? "Joining…" : "Join lobby"}
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  login
+                </span>
+                <span>{joining ? "Joining…" : "Join lobby"}</span>
               </Button>
-            </div>
+            </footer>
           </form>
-        </Card>
+        </article>
       </div>
     </div>
   );

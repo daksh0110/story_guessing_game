@@ -9,10 +9,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-coral text-white shadow-lg shadow-coral/15 hover:-translate-y-0.5 hover:bg-coral-dark hover:shadow-xl",
-  secondary: "bg-teal text-white shadow-lg shadow-teal/15 hover:-translate-y-0.5 hover:bg-teal-dark",
-  ghost: "border border-ink/10 bg-white text-ink shadow-sm hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-md",
-  danger: "border border-coral/25 bg-white text-coral-dark shadow-sm hover:bg-coral/10",
+  primary:
+    "bg-[#C23E2D] text-white shadow-sm hover:opacity-95 active:translate-y-0.5",
+  secondary:
+    "bg-[#006C48] text-white shadow-sm hover:opacity-95 active:translate-y-0.5",
+  ghost:
+    "border border-[#C1C8C2]/70 bg-[#F7F3EB] text-[#1C1C17] hover:bg-[#F1EDE6]",
+  danger:
+    "border border-[#BA1A1A]/25 bg-white text-[#BA1A1A] hover:bg-[#FFDAD6]/40",
 };
 
 export default function Button({
@@ -26,10 +30,10 @@ export default function Button({
     <button
       type={type}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold tracking-wide transition duration-200",
-        "active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold tracking-[0.01em] transition duration-150 ease-out",
+        "disabled:cursor-not-allowed disabled:opacity-50",
         "whitespace-normal text-center leading-snug",
-        "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-teal",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#012D1D] focus-visible:ring-offset-2",
         variantClasses[variant],
         block && "w-full",
         className,

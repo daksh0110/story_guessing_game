@@ -1,7 +1,5 @@
 import clsx from "clsx";
 import type { Player, Team } from "@/types/game";
-import Icon from "@/components/ui/Icon";
-import crownIcon from "@/assets/svgs/icon-crown.svg";
 
 type TeamPanelProps = {
   team: Team;
@@ -10,16 +8,23 @@ type TeamPanelProps = {
   currentPlayerId: string;
 };
 
-const TEAM_DETAILS: Record<Team, { title: string; description: string; accentClass: string }> = {
+const TEAM_DETAILS: Record<
+  Team,
+  { title: string; subtitle: string; icon: string; iconColor: string; emptyLabel: string }
+> = {
   artists: {
     title: "Drawers",
-    description: "Each draws one secret scene card.",
-    accentClass: "bg-coral",
+    subtitle: "1 scene each",
+    icon: "brush",
+    iconColor: "text-[#C23E2D]",
+    emptyLabel: "Open drawer slot",
   },
   guessers: {
     title: "Guessers",
-    description: "Watch the comic and rebuild the story.",
-    accentClass: "bg-teal",
+    subtitle: "Rebuild story",
+    icon: "search",
+    iconColor: "text-[#006C48]",
+    emptyLabel: "Open guesser slot",
   },
 };
 
@@ -29,49 +34,92 @@ export default function TeamPanel({ team, players, hostId, currentPlayerId }: Te
   return (
     <section
       aria-label={`${details.title} team`}
-      className="motion-card space-y-4 rounded-[1.4rem] border border-ink/[.08] bg-white p-5 shadow-sm"
+      className="flex flex-col gap-2.5 rounded-[20px] border border-[#C1C8C2]/50 bg-[#F7F3EB] p-4"
     >
-      <div className="flex items-start gap-3">
-        <span className={clsx("mt-1.5 h-3.5 w-3.5 shrink-0 rounded-full ring-4 ring-paper", details.accentClass)} />
-        <div>
-          <h3 className="font-display text-lg font-semibold">
-            {details.title} <span className="text-muted">({players.length})</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <span
+            className={clsx("material-symbols-outlined text-base", details.iconColor)}
+            aria-hidden="true"
+          >
+            {details.icon}
+          </span>
+          <h3 className="text-lg font-bold text-[#1C1C17]">
+            {details.title} ({players.length})
           </h3>
-          <p className="text-sm text-muted">{details.description}</p>
         </div>
+        <span className="text-xs font-medium text-[#414844]">{details.subtitle}</span>
       </div>
 
       {players.length === 0 ? (
-        <p className="rounded-xl bg-paper px-3 py-4 text-center text-sm text-muted">
-          No one here yet
-        </p>
+        <div className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[#C1C8C2] p-4 text-[#414844]">
+          <span className="material-symbols-outlined text-base" aria-hidden="true">
+            person_add
+          </span>
+          <span className="text-xs font-medium">{details.emptyLabel}</span>
+        </div>
       ) : (
-        <ul className="motion-stagger space-y-2">
-          {players.map((player) => (
-            <li
-              key={player.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-ink/5 bg-paper/80 px-3 py-3 transition-colors hover:border-teal/20 hover:bg-teal/[.04]"
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                {player.id === hostId && (
-                  <Icon src={crownIcon} alt="Host" className="h-4 w-4" />
-                )}
-                <span className="truncate font-medium">{player.name}</span>
-                {player.id === currentPlayerId && (
-                  <span className="shrink-0 text-xs text-muted">(you)</span>
-                )}
-              </span>
+        <ul className="motion-stagger flex flex-col gap-2">
+          {players.map((player) => {
+            const isHost = player.id === hostId;
+            const isMe = player.id === currentPlayerId;
+            const initial = player.name.trim().charAt(0).toUpperCase() || "?";
 
-              <span
-                className={clsx(
-                  "shrink-0 text-xs font-semibold",
-                  player.ready ? "text-teal-dark" : "text-muted",
-                )}
+            return (
+              <li
+                key={player.id}
+                className="flex items-center justify-between gap-2 rounded-2xl border border-[#C1C8C2]/50 bg-white p-2.5"
               >
-                {player.ready ? "Ready" : "Waiting"}
-              </span>
-            </li>
-          ))}
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div
+                    className={clsx(
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+                      player.ready
+                        ? "bg-[#012D1D] text-[#D8F3DC] ring-2 ring-[#52B788]"
+                        : "bg-[#F1EDE6] text-[#1C1C17] ring-2 ring-[#C1C8C2]",
+                    )}
+                  >
+                    {initial}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1">
+                      <span className="truncate text-sm font-semibold text-[#1C1C17]">
+                        {player.name}
+                      </span>
+                      {isHost && (
+                        <span
+                          className="material-symbols-outlined text-sm text-[#F4A261]"
+                          style={{ fontVariationSettings: "'FILL' 1" }}
+                          title="Host"
+                          aria-label="Host"
+                        >
+                          workspace_premium
+                        </span>
+                      )}
+                    </div>
+                    {(isMe || isHost) && (
+                      <span className="block text-xs text-[#414844]">
+                        {[isMe ? "You" : null, isHost ? "Host" : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <span
+                  className={clsx(
+                    "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
+                    player.ready
+                      ? "bg-[#D8F3DC] text-[#006C48]"
+                      : "bg-[#FFF1D6] text-[#4F0E00]",
+                  )}
+                >
+                  {player.ready ? "Ready" : "Waiting"}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

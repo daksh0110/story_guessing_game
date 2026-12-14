@@ -14,8 +14,6 @@ import { publishDrawingEvent } from "@/services/drawingChannel";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDrawingStrokes } from "@/hooks/useDrawingStrokes";
 import { ROUND_GRACE_MS } from "@/constants/game";
-import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import DrawingCanvas from "@/components/ui/drawing/DrawingCanvas";
 import CountdownTimer from "@/components/game/CountdownTimer";
 import DrawingTile from "@/components/game/DrawingTile";
@@ -23,8 +21,6 @@ import ScenePromptCard from "@/components/game/ScenePromptCard";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
-import Icon from "@/components/ui/Icon";
-import settingsIcon from "@/assets/svgs/icon-settings.svg";
 
 type DrawingScreenProps = {
   room: Room;
@@ -103,52 +99,97 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
     return () => window.clearTimeout(id);
   }, [room.roundEndsAt, room.status, room.code]);
 
-  return (
-    <div className="app-screen sf-drawing-screen space-y-6 py-2">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
-        <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
+  const phaseLabel =
+    room.status === RoomStatus.PLANNING
+      ? "Planning"
+      : room.status === RoomStatus.GUESSING
+        ? "Guessing"
+        : "Drawing";
 
-        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-center">
-          <div className="flex flex-wrap items-center gap-2">
-            <SyncRoomButton code={room.code} compact />
-            {isHost && (
-              <Button
-                variant="ghost"
-                className="px-2.5 py-1 text-xs"
-                onClick={() => setIsSettingsOpen(true)}
-                title="Room settings"
-              >
-                <Icon src={settingsIcon} alt="" className="h-3.5 w-3.5" />
-                <span>Settings</span>
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              className="px-2.5 py-1 text-xs text-coral-dark"
-              onClick={handleLeaveRoom}
-              disabled={leaving}
-              title="Leave game"
-            >
-              {leaving ? "Leaving…" : "Leave"}
-            </Button>
-          </div>
+  return (
+    <div className="app-screen flex flex-col gap-4">
+      {/* Compact Stage Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#C1C8C2]/60 bg-white px-4 py-2.5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[#F7F3EB] px-3 py-1 font-mono text-xs font-semibold text-[#414844]">
+            {room.code} · {phaseLabel}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
           <CountdownTimer seconds={secondsLeft} />
-          <p className="text-sm font-semibold text-muted">
+          <span className="hidden rounded-full bg-[#D8F3DC] px-3 py-1.5 text-xs font-semibold tabular-nums text-[#006C48] sm:inline-block">
             {submittedCount} / {artists.length} drawn
-          </p>
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <SyncRoomButton code={room.code} compact />
+          {isHost && (
+            <button
+              type="button"
+              onClick={() => setIsSettingsOpen(true)}
+              title="Room settings"
+              className="inline-flex items-center gap-1 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] px-3 py-1.5 text-xs font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6]"
+            >
+              <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                tune
+              </span>
+              <span className="hidden sm:inline">Settings</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleLeaveRoom}
+            disabled={leaving}
+            title="Leave game"
+            className="inline-flex items-center gap-1 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] px-3 py-1.5 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]/40 disabled:opacity-50"
+          >
+            {leaving ? "Leaving…" : "Leave"}
+          </button>
         </div>
       </div>
 
+      {/* Secret Scene Banner */}
+      <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
+
       {isArtist ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <Card className="motion-card space-y-4 border border-ink/10 shadow-[0_18px_55px_-34px_rgba(1,45,29,.24)]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          {/* Left Rail: Teammate Live Tiles */}
+          <aside className="order-2 flex flex-col gap-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm lg:order-1 lg:col-span-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#414844]">
+                Teammates ({teammates.length})
+              </h2>
+              <span className="h-2 w-2 rounded-full bg-[#52B788]" />
+            </div>
+
+            {teammates.length === 0 ? (
+              <p className="rounded-2xl bg-[#F7F3EB] p-3 text-xs text-[#414844]">
+                You&apos;re the only artist this round.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-1">
+                {teammates.map((teammate) => (
+                  <DrawingTile
+                    key={teammate.id}
+                    name={teammate.name}
+                    strokes={strokesFor(teammate.id)}
+                    badge={badgeFor(teammate.id)}
+                    placeholder="Still drawing…"
+                  />
+                ))}
+              </div>
+            )}
+          </aside>
+
+          {/* Center: Sketchpad & Tools */}
+          <section className="order-1 flex flex-col gap-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm lg:order-2 lg:col-span-6">
             <DrawingCanvas
               readOnly={submitted || timeUp || room.status !== RoomStatus.DRAWING}
               onChange={(strokes) => {
                 strokesRef.current = strokes;
               }}
-              // Every action is published the moment it happens, so teammates
-              // and guessers see it without waiting for "Done".
               onStrokeComplete={(stroke) =>
                 publishDrawingEvent(room.code, { type: "drawing.stroke", stroke })
               }
@@ -161,45 +202,29 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
               onClear={() => publishDrawingEvent(room.code, { type: "drawing.clear" })}
             />
 
-            <p className="text-sm text-muted">
+            <p className="text-xs text-[#414844]">
               {room.status === RoomStatus.PLANNING
                 ? "Planning Phase: Use Team Chat to decide who draws each part before drawing unlocks!"
                 : room.status === RoomStatus.GUESSING || submitted
                   ? "Time's up! Your drawing is locked in while Guessers submit their final guess."
                   : "Draw your part of the scene. Your drawing submits automatically when the timer ends."}
             </p>
-          </Card>
+          </section>
 
-          <aside className="grid content-start grid-cols-2 gap-3 lg:grid-cols-1">
-            {teammates.length === 0 && (
-              <p className="col-span-full rounded-2xl bg-white p-4 text-sm text-muted">
-                You're the only artist this round.
-              </p>
-            )}
-
-            {teammates.map((teammate) => (
-              <DrawingTile
-                key={teammate.id}
-                name={teammate.name}
-                strokes={strokesFor(teammate.id)}
-                badge={badgeFor(teammate.id)}
-                placeholder="Still drawing…"
-              />
-            ))}
-
-            <div className="col-span-full">
-              <RoomChat
-                roomCode={room.code}
-                roomStatus={room.status}
-                currentPlayer={me}
-              />
-            </div>
-          </aside>
+          {/* Right: Chat */}
+          <div className="order-3 lg:col-span-3">
+            <RoomChat
+              roomCode={room.code}
+              roomStatus={room.status}
+              currentPlayer={me}
+              compact
+            />
+          </div>
         </div>
       ) : (
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="space-y-4">
-            <p className="text-muted">
+        <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <div className="space-y-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm lg:col-span-8">
+            <p className="text-sm text-[#414844]">
               {room.status === RoomStatus.PLANNING
                 ? "Drawers are planning their strategy! Get ready to watch and guess."
                 : room.status === RoomStatus.GUESSING
@@ -220,15 +245,17 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
             </div>
           </div>
 
-          <aside>
+          <aside className="lg:col-span-4">
             <RoomChat
               roomCode={room.code}
               roomStatus={room.status}
               currentPlayer={me}
+              compact
             />
           </aside>
         </section>
       )}
+
       <LobbySettingsModal
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
