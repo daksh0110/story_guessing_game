@@ -84,6 +84,7 @@ export default function LobbySettingsModal({
         "items-center",
         "justify-center",
         "bg-ink/50",
+        "backdrop-blur-sm",
         "p-4",
       )}
     >
