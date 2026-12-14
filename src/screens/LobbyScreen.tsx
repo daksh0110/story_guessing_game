@@ -169,58 +169,42 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
     <div
       className={clsx("app-screen", "grid", "gap-7", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
     >
-      <div className="space-y-6">
-        <Card className="space-y-5 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
-          <div
-            className={clsx(
-              "flex",
-              "flex-col",
-              "gap-3",
-              "sm:flex-row",
-              "sm:items-center",
-              "sm:justify-between",
-            )}
-          >
-            <RoomCodeBadge code={room.code} />
-            <div className={clsx("flex", "flex-wrap", "items-center", "gap-2")}>
-              <SyncRoomButton code={room.code} />
-              <Button
-                variant="ghost"
-                className={clsx("px-3.5", "py-2", "text-sm")}
-                onClick={() => setIsSettingsOpen(true)}
-              >
-                <Icon
-                  src={settingsIcon}
-                  alt=""
-                  className={clsx("h-4", "w-4")}
-                />
-                <span>{isHost ? "Edit settings" : "Settings"}</span>
-              </Button>
+      <Card className="col-span-full !border-0 !bg-ink !p-4 !text-white shadow-[0_14px_38px_-26px_rgba(25,35,31,.55)] sm:!p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 space-y-3">
+            <div>
+              <h1 className="font-display text-lg font-bold text-white sm:text-xl">Your game room</h1>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-white/70">
+                Share this room code with your friends so they can join the game.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
+              <span className="rounded-full bg-sun px-3 py-1 text-ink">{room.settings.category}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-white">{room.settings.difficulty}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-white">
+                {room.players.length} / {room.settings.maxPlayers} players
+              </span>
             </div>
           </div>
 
-          <div
-            className={clsx(
-              "flex",
-              "flex-wrap",
-              "items-center",
-              "gap-2",
-              "text-sm",
-              "font-semibold",
-            )}
-          >
-            <span className={clsx("rounded-full", "bg-sun", "px-3", "py-1")}>
-              {room.settings.category}
-            </span>
-            <span className={clsx("rounded-full", "bg-paper", "px-3", "py-1")}>
-              {room.settings.difficulty}
-            </span>
-            <span className={clsx("rounded-full", "bg-paper", "px-3", "py-1")}>
-              {room.players.length} / {room.settings.maxPlayers} players
-            </span>
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+            <SyncRoomButton code={room.code} compact variant="secondary" />
+            <Button
+              variant="secondary"
+              className="px-3.5 py-2 text-sm"
+              onClick={() => setIsSettingsOpen(true)}
+            >
+              <Icon src={settingsIcon} alt="" className="h-4 w-4" />
+              <span>{isHost ? "Edit settings" : "Settings"}</span>
+            </Button>
+            <div className="w-full sm:w-auto">
+              <RoomCodeBadge code={room.code} />
+            </div>
           </div>
-        </Card>
+        </div>
+      </Card>
 
+      <div className="space-y-5">
         <Card className="space-y-4 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
           <div>
             <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
