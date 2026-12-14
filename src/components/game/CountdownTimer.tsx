@@ -1,6 +1,4 @@
 import clsx from "clsx";
-import Icon from "@/components/ui/Icon";
-import timerIcon from "@/assets/svgs/icon-timer.svg";
 
 type CountdownTimerProps = {
   seconds: number;
@@ -18,13 +16,22 @@ export default function CountdownTimer({ seconds }: CountdownTimerProps) {
       role="timer"
       aria-label={`${seconds} seconds left`}
       className={clsx(
-        "flex items-center gap-2 rounded-2xl px-5 py-3 font-display text-3xl font-bold tabular-nums shadow-sm",
-        urgent && "motion-urgent",
-        urgent ? "bg-coral text-white shadow-lg shadow-coral/25" : "border border-ink/10 bg-white",
+        "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-base font-semibold tabular-nums text-white shadow-sm",
+        urgent ? "motion-urgent bg-[#C23E2D]" : "bg-[#012D1D]",
       )}
     >
-      <Icon src={timerIcon} className={clsx("h-5 w-5", urgent && "invert")} />
-      {minutes}:{remainder}
+      <span
+        className={clsx(
+          "material-symbols-outlined text-lg",
+          urgent ? "text-white" : "text-[#52B788]",
+        )}
+        aria-hidden="true"
+      >
+        timer
+      </span>
+      <span>
+        {minutes}:{remainder}
+      </span>
     </div>
   );
 }

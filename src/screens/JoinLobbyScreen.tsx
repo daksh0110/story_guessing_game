@@ -82,15 +82,17 @@ export default function JoinLobbyScreen({
   };
 
   return (
-    <div className="app-screen mx-auto max-w-xl space-y-8 py-6">
+    <div className="app-screen mx-auto max-w-5xl space-y-7 py-5">
       <div>
+        <p className="mb-2 text-xs font-extrabold uppercase tracking-[.2em] text-teal">Find your table</p>
         <h1 className="font-display text-3xl font-bold sm:text-4xl">
           Join a lobby
         </h1>
         <p className="text-muted">Ask the host for the room code.</p>
       </div>
 
-      <Card className="border-0 shadow-[0_18px_60px_-30px_rgba(25,35,31,.28)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)]">
+      <Card className="motion-card border border-ink/10 shadow-[0_18px_60px_-30px_rgba(1,45,29,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <TextField
             label="Room code"
@@ -106,11 +108,13 @@ export default function JoinLobbyScreen({
               setCode(normalizeRoomCode(event.target.value));
               setError(null);
             }}
+            labelClassName="text-white"
             className="text-center font-display text-3xl font-bold uppercase tracking-[0.3em]"
           />
 
           <OptionGroup
             label="Preferred role"
+            labelClassName="text-white"
             options={ROLE_OPTIONS}
             value={role}
             formatOption={(r) => ROLE_LABELS[r]}
@@ -122,12 +126,28 @@ export default function JoinLobbyScreen({
               Back
             </Button>
 
-            <Button type="submit" variant="secondary" disabled={submitting}>
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={submitting}
+              className="bg-[#D8F3DC] text-[#012D1D] hover:bg-[#C4EBD0] disabled:bg-[#D8F3DC] disabled:text-[#012D1D] disabled:opacity-100"
+            >
               {submitting ? "Joining…" : "Join lobby"}
             </Button>
           </div>
         </form>
       </Card>
+      <aside className="overflow-hidden rounded-[1.6rem] bg-teal p-6 text-white shadow-[0_22px_55px_-32px_rgba(1,45,29,.5)] sm:p-8">
+        <div className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-2xl" aria-hidden="true">✦</div>
+        <p className="mb-2 text-xs font-extrabold uppercase tracking-[.2em] text-sun">Ready, set, sketch</p>
+        <h2 className="font-display text-3xl font-bold leading-tight">One room. A whole lot of imagination.</h2>
+        <p className="mt-3 text-sm leading-6 text-white/75">Choose Drawer to illustrate a secret scene, or Guesser to piece the story together from the drawings.</p>
+        <div className="mt-7 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-white/10 p-3"><p className="font-display text-2xl font-bold text-sun">01</p><p className="mt-1 text-xs text-white/75">Draw a scene</p></div>
+          <div className="rounded-2xl bg-white/10 p-3"><p className="font-display text-2xl font-bold text-sun">02</p><p className="mt-1 text-xs text-white/75">Guess the story</p></div>
+        </div>
+      </aside>
+      </div>
     </div>
   );
 }

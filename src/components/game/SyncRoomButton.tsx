@@ -1,9 +1,5 @@
 import { useState } from "react";
 import clsx from "clsx";
-import Button from "@/components/ui/Button";
-import Icon from "@/components/ui/Icon";
-import refreshIcon from "@/assets/svgs/icon-refresh.svg";
-import checkIcon from "@/assets/svgs/icon-check.svg";
 import { syncRoomNow } from "@/services/roomService";
 
 type SyncRoomButtonProps = {
@@ -15,7 +11,6 @@ type SyncRoomButtonProps = {
 
 export default function SyncRoomButton({
   code,
-  variant = "ghost",
   className,
   compact = false,
 }: SyncRoomButtonProps) {
@@ -39,29 +34,30 @@ export default function SyncRoomButton({
   };
 
   return (
-    <Button
-      variant={variant}
+    <button
+      type="button"
       onClick={handleSync}
       disabled={syncing}
       title="Sync players and room state with server"
       className={clsx(
-        "transition-all duration-200",
-        compact ? "px-3 py-1.5 text-xs sm:text-sm" : "px-4 py-2 text-sm",
+        "inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6] disabled:cursor-not-allowed disabled:opacity-50",
+        compact ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-xs",
         className,
       )}
     >
-      <Icon
-        src={justSynced ? checkIcon : refreshIcon}
-        alt="Sync"
+      <span
         className={clsx(
-          "h-4 w-4",
-          syncing && "animate-spin text-teal-dark",
-          justSynced && "text-teal-dark",
+          "material-symbols-outlined text-base",
+          syncing && "animate-spin text-[#006C48]",
+          justSynced && "text-[#006C48]",
         )}
-      />
-      <span>
-        {syncing ? "Syncing…" : justSynced ? "Synced!" : compact ? "Sync" : "Sync room"}
+        aria-hidden="true"
+      >
+        {justSynced ? "check" : "sync"}
       </span>
-    </Button>
+      <span className={clsx(compact && "hidden sm:inline")}>
+        {syncing ? "Syncing…" : justSynced ? "Synced" : compact ? "Sync" : "Sync room"}
+      </span>
+    </button>
   );
 }

@@ -8,6 +8,7 @@ type OptionGroupProps<T extends string | number> = {
   onChange: (value: T) => void;
   formatOption?: (option: T) => string;
   disabled?: boolean;
+  labelClassName?: string;
 };
 
 /** Pill-style single choice, for settings such as difficulty and team. */
@@ -23,11 +24,16 @@ export default function OptionGroup<T extends string | number>({
 
   return (
     <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
-      <p id={labelId} className="text-sm font-semibold">
+      <p
+        id={labelId}
+        className={clsx(
+          "text-xs font-semibold tracking-[0.02em] text-[#1C1C17]",
+        )}
+      >
         {label}
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={clsx("flex", "flex-wrap", "gap-2")}>
         {options.map((option) => {
           const active = option === value;
 
@@ -40,11 +46,11 @@ export default function OptionGroup<T extends string | number>({
               disabled={disabled}
               onClick={() => onChange(option)}
               className={clsx(
-                "rounded-xl border px-4 py-2.5 text-sm font-bold transition duration-200",
+                "rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.02em] transition duration-150",
                 active
-                  ? "border-ink bg-ink text-sun shadow-md shadow-ink/10"
-                  : "border-ink/10 bg-white text-muted hover:border-teal/50 hover:text-ink",
-                disabled && "cursor-not-allowed opacity-50 hover:border-ink/15",
+                  ? "border-ink bg-ink text-white shadow-sm"
+                  : "border-outline-variant bg-surface-low text-[#1C1C17] hover:bg-[#F1EDE6]",
+                disabled && "cursor-not-allowed opacity-50",
               )}
             >
               {formatOption(option)}
