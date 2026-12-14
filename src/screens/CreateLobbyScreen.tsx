@@ -90,7 +90,8 @@ export default function CreateLobbyScreen() {
         </p>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">\n      <Card className="motion-card border border-ink/10 shadow-[0_18px_60px_-30px_rgba(1,45,29,.28)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">
+      <Card className="motion-card border border-ink/10 shadow-[0_18px_60px_-30px_rgba(1,45,29,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label
@@ -172,6 +173,15 @@ export default function CreateLobbyScreen() {
           </div>
         </form>
       </Card>
+      <aside className="flex flex-col justify-between gap-6 rounded-[1.6rem] bg-teal p-6 text-white shadow-[0_22px_55px_-32px_rgba(1,45,29,.5)] sm:p-8">
+        <div>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-[.2em] text-sun">Already have a code?</p>
+          <h2 className="font-display text-3xl font-bold leading-tight">Join your friends at the table.</h2>
+          <p className="mt-3 text-sm leading-6 text-white/75">Enter the four-letter room code shared by your host and pick your role.</p>
+        </div>
+        <Button variant="ghost" block onClick={() => navigateTo("/join")} className="!border-white/25 !bg-white/10 !text-white hover:!bg-white/20">Join a lobby</Button>
+      </aside>
+      </div>
     </div>
   );
 }
