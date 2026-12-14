@@ -10,19 +10,22 @@ import {
   setTeam,
   startGame,
 } from "@/services/roomService";
-import { DRAW_SECONDS_BY_DIFFICULTY } from "@/constants/game";
 import { getStartBlocker } from "@/utils/lobbyRules";
 import { getErrorMessage } from "@/utils/errors";
 import { isValidUsername } from "@/utils/validation";
 import { socket, joinSocketRoom } from "@/utils/socket";
 import { RoomStatus, type Player, type Team } from "@/types/game";
 import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import OptionGroup from "@/components/ui/OptionGroup";
 import StatusCard from "@/components/layout/StatusCard";
 import RoomCodeBadge from "@/components/game/RoomCodeBadge";
 import TeamPanel from "@/components/game/TeamPanel";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
+import Icon from "@/components/ui/Icon";
+import settingsIcon from "@/assets/svgs/icon-settings.svg";
 import { useAppDispatch } from "@/store";
 import { clearSession } from "@/store/slices/gameSlice";
 import clsx from "clsx";
@@ -60,6 +63,10 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
       setCurrentPlayerId(me.id);
     }
   }, [me, playerId]);
+
+  // useEffect(() => {
+  //   console.log(me);
+  // }, [me]);
 
   // Automatically join this client's socket to the room channel for live updates
   useEffect(() => {
@@ -135,8 +142,6 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
   const startBlocker = getStartBlocker(room);
   const artists = room.players.filter((p) => p.team === "artists");
   const guessers = room.players.filter((p) => p.team === "guessers");
-  const readyCount = room.players.filter((p) => p.ready).length;
-  const roundSeconds = DRAW_SECONDS_BY_DIFFICULTY[room.settings.difficulty];
 
   const runAction = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -160,62 +165,58 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
       navigateTo("/");
     }
   };
-
   return (
-    <div className="app-screen grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-      {/* Left 8 Cols: Roles & Teams + Conversation */}
-      <div className="flex flex-col gap-4 lg:col-span-8">
-        <section className="flex flex-col gap-3 rounded-[22px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm sm:p-5">
-          <header className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+    <div
+      className={clsx("app-screen", "grid", "gap-7", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
+    >
+      <Card className="col-span-full !border-0 !bg-ink !p-4 !text-white shadow-[0_14px_38px_-26px_rgba(25,35,31,.55)] sm:!p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 space-y-3">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-xl font-semibold text-[#012D1D]">
-                  Roles &amp; Teams
-                </h1>
-                <span className="rounded-full bg-[#F7F3EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#414844]">
-                  {artists.length === guessers.length && artists.length > 0
-                    ? "Balanced teams"
-                    : `${artists.length}D · ${guessers.length}G`}
-                </span>
-              </div>
-              <p className="text-xs text-[#414844]">
-                Drawers sketch secret scenes blind while Guessers solve the comic.
+              <h1 className="font-display text-lg font-bold text-white sm:text-xl">Your game room</h1>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-white/70">
+                Share this room code with your friends so they can join the game.
               </p>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <SyncRoomButton code={room.code} compact />
-              <button
-                type="button"
-                onClick={() => setIsSettingsOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] px-3 py-1.5 text-xs font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6]"
-              >
-                <span className="material-symbols-outlined text-sm" aria-hidden="true">
-                  tune
-                </span>
-                <span className="hidden sm:inline">
-                  {isHost ? "Edit settings" : "Settings"}
-                </span>
-              </button>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
+              <span className="rounded-full bg-sun px-3 py-1 text-ink">{room.settings.category}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-white">{room.settings.difficulty}</span>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-white">
+                {room.players.length} / {room.settings.maxPlayers} players
+              </span>
             </div>
-          </header>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full bg-[#FFF1D6] px-2.5 py-1 text-[11px] font-semibold text-[#4F0E00]">
-              {room.settings.category}
-            </span>
-            <span className="rounded-full bg-[#012D1D] px-2.5 py-1 text-[11px] font-semibold text-white">
-              {room.settings.difficulty} · {roundSeconds}s
-            </span>
-            <span className="rounded-full bg-[#D8F3DC] px-2.5 py-1 text-[11px] font-semibold text-[#006C48]">
-              {room.players.length} / {room.settings.maxPlayers} players
-            </span>
-            <span className="rounded-full bg-[#F7F3EB] px-2.5 py-1 text-[11px] font-semibold text-[#414844]">
-              {readyCount} of {room.players.length} ready
-            </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+            <SyncRoomButton code={room.code} compact variant="secondary" />
+            <Button
+              variant="secondary"
+              className="px-3.5 py-2 text-sm"
+              onClick={() => setIsSettingsOpen(true)}
+            >
+              <Icon src={settingsIcon} alt="" className="h-4 w-4" />
+              <span>{isHost ? "Edit settings" : "Settings"}</span>
+            </Button>
+            <div className="w-full sm:w-auto">
+              <RoomCodeBadge code={room.code} />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <div className="space-y-5">
+        <Card className="space-y-4 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
+          <div>
+            <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
+              Roles & Teams
+            </h2>
+            <p className={clsx("text-sm", "text-muted")}>
+              Choose between Drawer or Guesser. Drawers draw secret scenes while
+              guessers solve the comic.
+            </p>
+          </div>
+
+          <div className={clsx("motion-stagger", "grid", "gap-4", "sm:grid-cols-2")} >
             <TeamPanel
               team="artists"
               players={artists}
@@ -229,108 +230,81 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
               currentPlayerId={playerId}
             />
           </div>
-        </section>
+        </Card>
+      </div>
+
+      <aside className="space-y-6">
+        <Card className="space-y-5">
+          <OptionGroup
+            label="Your role"
+            options={TEAM_OPTIONS}
+            value={me.team}
+            formatOption={(team) => TEAM_LABELS[team]}
+            disabled={me.ready || busy}
+            onChange={(team) => runAction(() => setTeam(room.code, team))}
+          />
+          {me.ready && (
+            <p className={clsx("text-xs", "text-muted")}>
+              Unready to switch your role.
+            </p>
+          )}
+
+          <Button
+            block
+            variant={me.ready ? "secondary" : "primary"}
+            disabled={busy}
+            onClick={() => runAction(() => setReady(room.code))}
+          >
+            {me.ready ? "Ready! Tap to undo" : "I'm ready"}
+          </Button>
+        </Card>
+
+        {isHost && (
+          <Card className="space-y-4">
+            <div>
+              <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
+                Host controls
+              </h2>
+              <p className={clsx("text-sm", "text-muted")}>
+                {startBlocker ?? "Everything is set. Start when you're ready."}
+              </p>
+            </div>
+
+            <Button
+              block
+              disabled={busy || startBlocker !== null}
+              onClick={() => runAction(() => startGame(room.code))}
+            >
+              Start game
+            </Button>
+          </Card>
+        )}
+
+        {error && (
+          <p
+            role="alert"
+            className={clsx(
+              "rounded-2xl",
+              "bg-coral/10",
+              "px-4",
+              "py-3",
+              "font-medium",
+              "text-coral-dark",
+            )}
+          >
+            {error}
+          </p>
+        )}
+
+        <Button variant="danger" block onClick={handleLeave}>
+          Leave lobby
+        </Button>
 
         <RoomChat
           roomCode={room.code}
           roomStatus={room.status}
           currentPlayer={me}
-          compact
         />
-      </div>
-
-      {/* Right 4 Cols: Green Invite Card + Role/Ready Card */}
-      <aside className="flex flex-col gap-3 lg:col-span-4">
-        <RoomCodeBadge code={room.code} />
-
-        <article className="flex flex-col gap-3 rounded-[22px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-[#1C1C17]">Your role</span>
-            <div
-              role="radiogroup"
-              aria-label="Your role"
-              className="grid grid-cols-2 gap-1 rounded-full border border-[#C1C8C2]/60 bg-[#F7F3EB] p-1"
-            >
-              {TEAM_OPTIONS.map((teamOption) => {
-                const selected = me.team === teamOption;
-                return (
-                  <button
-                    key={teamOption}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    disabled={me.ready || busy}
-                    onClick={() => runAction(() => setTeam(room.code, teamOption))}
-                    className={clsx(
-                      "rounded-full px-4 py-2 text-xs font-semibold transition",
-                      selected
-                        ? "bg-[#012D1D] text-white shadow-sm"
-                        : "text-[#414844] hover:text-[#012D1D]",
-                      (me.ready || busy) && "cursor-not-allowed opacity-60",
-                    )}
-                  >
-                    {TEAM_LABELS[teamOption]}
-                  </button>
-                );
-              })}
-            </div>
-            {me.ready && (
-              <p className="text-xs text-[#414844]">
-                Unready to switch your role.
-              </p>
-            )}
-          </div>
-
-          <Button
-            block
-            variant={me.ready ? "ghost" : "secondary"}
-            disabled={busy}
-            onClick={() => runAction(() => setReady(room.code))}
-            className="py-2.5"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              {me.ready ? "check_circle" : "thumb_up"}
-            </span>
-            <span>{me.ready ? "Ready! Tap to undo" : "I'm ready"}</span>
-          </Button>
-
-          {isHost && (
-            <div className="flex flex-col gap-2 border-t border-[#C1C8C2]/40 pt-3">
-              <p className="text-xs text-[#414844]">
-                {startBlocker ?? "Everything is set. Start when you're ready."}
-              </p>
-              <Button
-                block
-                disabled={busy || startBlocker !== null}
-                onClick={() => runAction(() => startGame(room.code))}
-                className="py-3"
-              >
-                <span className="material-symbols-outlined text-base" aria-hidden="true">
-                  play_arrow
-                </span>
-                <span>Start round now</span>
-              </Button>
-            </div>
-          )}
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-2xl bg-[#FFDAD6] px-4 py-2 text-xs font-semibold text-[#93000A]"
-            >
-              {error}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleLeave}
-            disabled={busy}
-            className="w-full rounded-full py-1.5 text-xs font-semibold text-[#BA1A1A] transition-colors hover:bg-[#FFDAD6]/40 disabled:opacity-50"
-          >
-            Leave lobby
-          </button>
-        </article>
       </aside>
 
       <LobbySettingsModal
