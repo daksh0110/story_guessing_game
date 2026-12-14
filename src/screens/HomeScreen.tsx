@@ -6,9 +6,7 @@ import { USERNAME_MAX_LENGTH } from "@/constants/game";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import heroFallback from "@/assets/images/hero.png";
-
-const STITCH_HERO_IMAGE =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCbQDmMIwSRxxJdauI3mru6nofPU3sTVXECpQU2V-3BsiXsdE90_kIqBYkR0Ya1sIKOCKVKP8riTWclQxvmCAPKJm-MEEL0D16MNtzXYWNcXZQYsFlIDd-EiXmB13VZnny7x5GswSW7xNIEH7TBgAl-05EDcFCobGbx5h6WD1oZLfjkN1swL0RzKzuMg6FPDR4uUs1OTM-7JUq5PGr2t2X4YZ9QPOtJinvhzJP48x5jkPzcS4c9eNzVmNEi";
+import heroWoodland from "@/assets/images/hero-woodland.jpg";
 
 const HOW_IT_WORKS = [
   {
@@ -86,7 +84,7 @@ export default function HomeScreen() {
       <section className="flex min-w-0 flex-col gap-6 lg:col-span-6">
         <div className="relative overflow-hidden rounded-[28px] border border-[#C1C8C2]/60 bg-[#1B4332] shadow-sm">
           <img
-            src={STITCH_HERO_IMAGE}
+            src={heroWoodland}
             alt="Woodland friends sketching a comic strip together"
             className="h-44 w-full object-cover sm:h-56 md:h-64"
             loading="lazy"
