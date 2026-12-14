@@ -162,37 +162,36 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
   };
 
   return (
-    <div className="app-screen flex flex-col gap-6">
-      {/* Room Code & Game Settings Strip */}
-      <section className="flex flex-col justify-between gap-4 rounded-[28px] bg-[#012D1D] p-5 text-white shadow-sm md:flex-row md:items-center md:p-6">
-        <div className="flex flex-wrap items-center gap-4">
-          <RoomCodeBadge code={room.code} />
-
+    <div className="app-screen flex flex-col gap-3.5">
+      {/* Compact Room Code & Game Settings Strip */}
+      <section className="flex flex-col justify-between gap-3 rounded-[20px] bg-[#012D1D] px-4 py-3 text-white shadow-sm md:flex-row md:items-center">
+        <div className="flex min-w-0 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#FFF1D6] px-3.5 py-1.5 text-xs font-semibold text-[#4F0E00]">
-              {room.settings.category}
+            <span className="text-xs font-semibold text-[#D8F3DC]">
+              Share this with friends so they can join
             </span>
-            <span className="rounded-full bg-[#1B4332] px-3.5 py-1.5 text-xs font-semibold text-white">
-              {room.settings.difficulty} · {roundSeconds}s
-            </span>
-            <span className="rounded-full bg-[#D8F3DC] px-3.5 py-1.5 text-xs font-semibold text-[#012D1D]">
-              {room.players.length} / {room.settings.maxPlayers} players
+            <span className="text-xs text-[#86AF99]">
+              · {readyCount} of {room.players.length} ready
             </span>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 md:justify-end">
-          <span className="text-sm text-[#86AF99]">
-            {readyCount} of {room.players.length} players ready
-          </span>
-          <div className="flex items-center gap-2">
-            <SyncRoomButton code={room.code} />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full bg-[#FFF1D6] px-3 py-1 text-xs font-semibold text-[#4F0E00]">
+              {room.settings.category}
+            </span>
+            <span className="rounded-full bg-[#1B4332] px-3 py-1 text-xs font-semibold text-white">
+              {room.settings.difficulty} · {roundSeconds}s
+            </span>
+            <span className="rounded-full bg-[#D8F3DC] px-3 py-1 text-xs font-semibold text-[#012D1D]">
+              {room.players.length} / {room.settings.maxPlayers} players
+            </span>
+            <SyncRoomButton code={room.code} compact />
             <button
               type="button"
               onClick={() => setIsSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] px-3.5 py-2 text-xs font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6]"
+              className="inline-flex items-center gap-1 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] px-3 py-1.5 text-xs font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6]"
             >
-              <span className="material-symbols-outlined text-base" aria-hidden="true">
+              <span className="material-symbols-outlined text-sm" aria-hidden="true">
                 tune
               </span>
               <span className="hidden sm:inline">
@@ -201,17 +200,19 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
             </button>
           </div>
         </div>
+
+        <RoomCodeBadge code={room.code} />
       </section>
 
       {/* Main 12-Col Grid: Roles & Teams (8) + Ready & Chat (4) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <section className="flex flex-col gap-4 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-6 shadow-sm lg:col-span-8">
-          <header className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <section className="flex flex-col gap-3 rounded-[22px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm sm:p-5 lg:col-span-8">
+          <header className="flex flex-col justify-between gap-1.5 sm:flex-row sm:items-center">
             <div>
-              <h1 className="font-display text-2xl font-semibold text-[#012D1D]">
+              <h1 className="font-display text-xl font-semibold text-[#012D1D]">
                 Roles &amp; Teams
               </h1>
-              <p className="text-sm text-[#414844]">
+              <p className="text-xs text-[#414844]">
                 Drawers sketch secret scenes blind while Guessers solve the comic.
               </p>
             </div>
@@ -222,7 +223,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
             </span>
           </header>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <TeamPanel
               team="artists"
               players={artists}
@@ -238,8 +239,8 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
           </div>
         </section>
 
-        <aside className="flex flex-col gap-4 lg:col-span-4">
-          <article className="flex flex-col gap-4 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-6 shadow-sm">
+        <aside className="flex flex-col gap-3 lg:col-span-4">
+          <article className="flex flex-col gap-3 rounded-[22px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-[#1C1C17]">Your role</span>
               <div
@@ -332,6 +333,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
             roomCode={room.code}
             roomStatus={room.status}
             currentPlayer={me}
+            compact
           />
         </aside>
       </div>

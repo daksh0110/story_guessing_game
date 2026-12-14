@@ -12,7 +12,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="relative flex min-h-screen flex-col bg-[#FDF9F1] text-[#1C1C17]">
       <header className="sticky top-0 z-30 w-full border-b border-[#C1C8C2]/60 bg-white/90">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2.5 md:px-6">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 md:px-6">
           <button
             type="button"
             onClick={() => navigateTo("/")}
@@ -50,7 +50,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 md:py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-3 md:px-6 md:py-4">
         {children}
       </main>
     </div>

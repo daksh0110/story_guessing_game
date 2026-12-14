@@ -151,7 +151,7 @@ export default function RoomChat({
     <article
       className={clsx(
         "flex flex-col rounded-[28px] border border-[#C1C8C2]/60 bg-white shadow-sm",
-        compact ? "gap-2.5 p-4" : "gap-3 p-5",
+        compact ? "gap-2 p-4" : "gap-3 p-5",
       )}
     >
       <header className="flex items-center justify-between gap-2">
@@ -206,8 +206,8 @@ export default function RoomChat({
         className={clsx(
           "flex flex-col gap-2 overflow-y-auto rounded-[20px] bg-[#F7F3EB] p-3",
           compact
-            ? "max-h-[min(45vh,360px)] min-h-[200px] sm:max-h-[min(60vh,520px)] sm:min-h-[280px]"
-            : "max-h-72 min-h-[180px]",
+            ? "max-h-[min(34vh,260px)] min-h-[140px] sm:max-h-[min(42vh,320px)] sm:min-h-[160px]"
+            : "max-h-72 min-h-[160px]",
         )}
       >
         {messages.length === 0 ? (
