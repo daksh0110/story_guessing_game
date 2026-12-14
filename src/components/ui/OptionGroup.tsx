@@ -24,11 +24,16 @@ export default function OptionGroup<T extends string | number>({
 
   return (
     <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
-      <p id={labelId} className={clsx("text-xs font-semibold tracking-[0.02em] text-[#1C1C17]", labelClassName)}>
+      <p
+        id={labelId}
+        className={clsx(
+          "text-xs font-semibold tracking-[0.02em] text-[#1C1C17]",
+        )}
+      >
         {label}
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className={clsx("flex", "flex-wrap", "gap-2")}>
         {options.map((option) => {
           const active = option === value;
 
@@ -43,8 +48,8 @@ export default function OptionGroup<T extends string | number>({
               className={clsx(
                 "rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.02em] transition duration-150",
                 active
-                  ? "border-[#012D1D] bg-[#012D1D] text-white shadow-sm"
-                  : "border-[#C1C8C2] bg-[#F7F3EB] text-[#1C1C17] hover:bg-[#F1EDE6]",
+                  ? "border-ink bg-ink text-white shadow-sm"
+                  : "border-outline-variant bg-surface-low text-[#1C1C17] hover:bg-[#F1EDE6]",
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
