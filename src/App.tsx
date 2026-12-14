@@ -6,7 +6,6 @@ import StatusCard from "@/components/layout/StatusCard";
 import Button from "@/components/ui/Button";
 import HomeScreen from "@/screens/HomeScreen";
 import CreateLobbyScreen from "@/screens/CreateLobbyScreen";
-import JoinLobbyScreen from "@/screens/JoinLobbyScreen";
 import LobbyScreen from "@/screens/LobbyScreen";
 import GameScreen from "@/screens/GameScreen";
 
@@ -17,7 +16,7 @@ function RouteScreen({ route }: { route: Route }) {
     case "create":
       return <CreateLobbyScreen />;
     case "join":
-      return <JoinLobbyScreen initialCode={route.code} />;
+      return <CreateLobbyScreen initialCode={route.code} />;
     case "lobby":
       return <LobbyScreen code={route.code} />;
     case "game":
