@@ -167,10 +167,10 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
   };
   return (
     <div
-      className={clsx("app-screen", "grid", "gap-7", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
+      className={clsx("app-screen sf-waiting-room", "grid", "gap-6", "py-2", "lg:grid-cols-[minmax(0,1fr)_340px]")}
     >
       <div className="space-y-6">
-        <Card className="space-y-5 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
+        <Card className="motion-card space-y-5 border border-ink/10 shadow-[0_18px_55px_-34px_rgba(1,45,29,.24)]">
           <div
             className={clsx(
               "flex",
@@ -221,7 +221,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
           </div>
         </Card>
 
-        <Card className="space-y-4 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
+        <Card className="motion-card space-y-4 border border-ink/10 shadow-[0_18px_55px_-34px_rgba(1,45,29,.24)]">
           <div>
             <h2 className={clsx("font-display", "text-xl", "font-semibold")}>
               Roles & Teams
