@@ -8,6 +8,7 @@ type OptionGroupProps<T extends string | number> = {
   onChange: (value: T) => void;
   formatOption?: (option: T) => string;
   disabled?: boolean;
+  labelClassName?: string;
 };
 
 /** Pill-style single choice, for settings such as difficulty and team. */
@@ -23,7 +24,7 @@ export default function OptionGroup<T extends string | number>({
 
   return (
     <div role="radiogroup" aria-labelledby={labelId} className="space-y-2">
-      <p id={labelId} className="text-xs font-semibold tracking-[0.02em] text-[#1C1C17]">
+      <p id={labelId} className={clsx("text-xs font-semibold tracking-[0.02em] text-[#1C1C17]", labelClassName)}>
         {label}
       </p>
 
