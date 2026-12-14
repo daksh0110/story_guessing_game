@@ -62,7 +62,7 @@ export default function HomeScreen() {
           ))}
         </ol>
         <div className="relative overflow-hidden rounded-[1.75rem] border border-ink/10 bg-white p-2 shadow-[0_24px_60px_-35px_rgba(1,45,29,.35)]">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbQDmMIwSRxxJdauI3mru6nofPU3sTVXECpQU2V-3BsiXsdE90_kIqB" alt="Friends sketching a comic strip together" className="h-44 w-full rounded-[1.25rem] object-cover sm:h-52" loading="lazy" />
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCbQDmMIwSRxxJdauI3mru6nofPU3sTVXECpQU2V-3BsiXsdE90_kIqBYkR0Ya1sIKOCKVKP8riTWclQxvmCAPKJm-MEEL0D16MNtzXYWNcXZQYsFlIDd-EiXmB13VZnny7x5Gsw" alt="Friends sketching a comic strip together" className="h-44 w-full rounded-[1.25rem] object-cover sm:h-52" loading="lazy" />
           <div className="flex items-center justify-between gap-3 px-3 py-3">
             <span className="font-display text-sm font-bold text-ink">Your table is waiting</span>
             <span className="rounded-full bg-teal/10 px-3 py-1 text-xs font-bold text-teal-dark">2–8 players</span>
