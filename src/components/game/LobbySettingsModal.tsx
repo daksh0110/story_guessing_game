@@ -1,4 +1,5 @@
 import { useState, type FormEvent, useEffect } from "react";
+import { createPortal } from "react-dom";
 import clsx from "clsx";
 import type { Category, Difficulty, Player, RoomSettings } from "@/types/game";
 import {
@@ -70,7 +71,7 @@ export default function LobbySettingsModal({
 
   const isHostAndReady = isHost && playerData?.ready;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -251,6 +252,7 @@ export default function LobbySettingsModal({
           </form>
         </Card>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

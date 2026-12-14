@@ -160,7 +160,6 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
       navigateTo("/");
     }
   };
-
   return (
     <div className="app-screen grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
       {/* Left 8 Cols: Roles & Teams + Conversation */}
