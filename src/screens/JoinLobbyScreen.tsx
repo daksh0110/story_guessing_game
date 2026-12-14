@@ -8,17 +8,16 @@ import { setRoom } from "@/store/slices/gameSlice";
 import { getSocketId, joinSocketRoom } from "@/utils/socket";
 import {
   isValidRoomCode,
-  isValidUsername,
   normalizeRoomCode,
+  validateUsername,
 } from "@/utils/validation";
 import { getErrorMessage } from "@/utils/errors";
-import { ROOM_CODE_LENGTH } from "@/constants/game";
+import { ROOM_CODE_LENGTH, USERNAME_MAX_LENGTH } from "@/constants/game";
 import type { Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import TextField from "@/components/ui/TextField";
 import OptionGroup from "@/components/ui/OptionGroup";
-import StatusCard from "@/components/layout/StatusCard";
 
 type JoinLobbyScreenProps = {
   /** Prefilled when the page is opened from an invite link. */
@@ -31,39 +30,38 @@ const ROLE_LABELS: Record<Team, string> = { artists: "Drawer", guessers: "Guesse
 export default function JoinLobbyScreen({
   initialCode = "",
 }: JoinLobbyScreenProps) {
-  const { username } = useSession();
+  const { username, setUsername } = useSession();
   const dispatch = useAppDispatch();
   const [joinRoomMutation, { isLoading: submitting }] = useJoinRoomMutation();
 
+  const [draftName, setDraftName] = useState(username);
   const [code, setCode] = useState(initialCode);
   const [role, setRole] = useState<Team>("guessers");
+  const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  if (!isValidUsername(username)) {
-    return (
-      <StatusCard
-        title="Add your name first"
-        description="Head back to the home page and choose a display name."
-      >
-        <Button onClick={() => navigateTo("/")}>Go to home</Button>
-      </StatusCard>
-    );
-  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+
+    const usernameError = validateUsername(draftName);
+    if (usernameError) {
+      setNameError(usernameError);
+      return;
+    }
 
     if (!isValidRoomCode(code)) {
       setError(`Room codes are ${ROOM_CODE_LENGTH} characters long.`);
       return;
     }
 
+    setNameError(null);
     setError(null);
+    setUsername(draftName);
 
     try {
       const response = await joinRoomMutation({
         code: normalizeRoomCode(code),
-        player_name: username,
+        player_name: draftName.trim(),
         socket_id: getSocketId(),
         role,
       }).unwrap();
@@ -94,6 +92,21 @@ export default function JoinLobbyScreen({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,.8fr)]">
       <Card className="motion-card border border-ink/10 shadow-[0_18px_60px_-30px_rgba(1,45,29,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
+          <TextField
+            label="Your name"
+            name="username"
+            autoComplete="nickname"
+            placeholder="Enter your player name"
+            maxLength={USERNAME_MAX_LENGTH}
+            value={draftName}
+            error={nameError}
+            onChange={(event) => {
+              setDraftName(event.target.value);
+              setNameError(null);
+            }}
+            labelClassName="text-white"
+          />
+
           <TextField
             label="Room code"
             name="roomCode"
@@ -128,9 +141,9 @@ export default function JoinLobbyScreen({
 
             <Button
               type="submit"
-              variant="secondary"
+              variant="ghost"
               disabled={submitting}
-              className="bg-[#D8F3DC] text-[#012D1D] hover:bg-[#C4EBD0] disabled:bg-[#D8F3DC] disabled:text-[#012D1D] disabled:opacity-100"
+              className="border-0 bg-[#D8F3DC] !text-[#012D1D] hover:bg-[#C4EBD0] disabled:bg-[#D8F3DC] disabled:!text-[#012D1D] disabled:opacity-100"
             >
               {submitting ? "Joining…" : "Join lobby"}
             </Button>

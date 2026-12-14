@@ -187,7 +187,7 @@ export default function CreateLobbyScreen({
                 options={DIFFICULTIES}
                 value={difficulty}
                 formatOption={(diff) => `${diff} (${DRAW_SECONDS_BY_DIFFICULTY[diff]}s)`}
-                onChange={setDifficulty}
+                onChange={(nextDifficulty) => setDifficulty(nextDifficulty)}
               />
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -196,7 +196,7 @@ export default function CreateLobbyScreen({
                   options={MAX_PLAYER_OPTIONS}
                   value={maxPlayers}
                   formatOption={(num) => String(num)}
-                  onChange={setMaxPlayers}
+                  onChange={(nextMax) => setMaxPlayers(nextMax)}
                 />
 
                 <OptionGroup
@@ -204,7 +204,7 @@ export default function CreateLobbyScreen({
                   options={ROLE_OPTIONS}
                   value={role}
                   formatOption={(selectedRole) => ROLE_LABELS[selectedRole]}
-                  onChange={setRole}
+                  onChange={(nextRole) => setRole(nextRole)}
                 />
               </div>
 
@@ -314,9 +314,10 @@ export default function CreateLobbyScreen({
             <footer className="border-t border-white/15 pt-4">
               <Button
                 type="submit"
+                variant="ghost"
                 block
                 disabled={joining}
-                className="bg-[#D8F3DC] py-3.5 text-[#012D1D] hover:bg-[#92F7C3]"
+                className="border-0 bg-[#D8F3DC] py-3.5 !text-[#012D1D] hover:bg-[#92F7C3]"
               >
                 <span className="material-symbols-outlined text-base" aria-hidden="true">
                   login
