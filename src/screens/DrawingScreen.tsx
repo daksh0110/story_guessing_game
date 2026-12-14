@@ -104,7 +104,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
   }, [room.roundEndsAt, room.status, room.code]);
 
   return (
-    <div className="app-screen space-y-7 py-2">
+    <div className="app-screen sf-drawing-screen space-y-6 py-2">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         <ScenePromptCard prompt={isArtist ? room.scenes[playerId] : undefined} />
 
@@ -141,7 +141,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
 
       {isArtist ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <Card className="space-y-4 border-0 shadow-[0_18px_55px_-34px_rgba(25,35,31,.4)]">
+          <Card className="motion-card space-y-4 border border-ink/10 shadow-[0_18px_55px_-34px_rgba(1,45,29,.24)]">
             <DrawingCanvas
               readOnly={submitted || timeUp || room.status !== RoomStatus.DRAWING}
               onChange={(strokes) => {
