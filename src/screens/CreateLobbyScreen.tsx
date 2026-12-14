@@ -11,8 +11,8 @@ import { setRoom } from "@/store/slices/gameSlice";
 import { getSocketId, joinSocketRoom } from "@/utils/socket";
 import {
   isValidRoomCode,
-  isValidUsername,
   normalizeRoomCode,
+  validateUsername,
 } from "@/utils/validation";
 import { getErrorMessage } from "@/utils/errors";
 import {
@@ -21,11 +21,11 @@ import {
   DRAW_SECONDS_BY_DIFFICULTY,
   MAX_PLAYER_OPTIONS,
   ROOM_CODE_LENGTH,
+  USERNAME_MAX_LENGTH,
 } from "@/constants/game";
 import type { Category, Difficulty, Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import OptionGroup from "@/components/ui/OptionGroup";
-import StatusCard from "@/components/layout/StatusCard";
 import clsx from "clsx";
 
 type CreateLobbyScreenProps = {
@@ -42,13 +42,15 @@ const ROLE_LABELS: Record<Team, string> = {
 export default function CreateLobbyScreen({
   initialCode = "",
 }: CreateLobbyScreenProps) {
-  const { username } = useSession();
+  const { username, setUsername } = useSession();
   const dispatch = useAppDispatch();
   const [createRoomMutation, { isLoading: creating }] =
     useCreateRoomMutation();
   const [joinRoomMutation, { isLoading: joining }] =
     useJoinRoomMutation();
 
+  const [draftName, setDraftName] = useState(username);
+  const [nameError, setNameError] = useState<string | null>(null);
   const [category, setCategory] = useState<Category>("Comedy");
   const [difficulty, setDifficulty] = useState<Difficulty>("Medium");
   const [maxPlayers, setMaxPlayers] = useState(MAX_PLAYER_OPTIONS[1]);
@@ -59,24 +61,27 @@ export default function CreateLobbyScreen({
   const [createError, setCreateError] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
 
-  if (!isValidUsername(username)) {
-    return (
-      <StatusCard
-        title="Add your name first"
-        description="Head back to the home page and choose a display name."
-      >
-        <Button onClick={() => navigateTo("/")}>Go to home</Button>
-      </StatusCard>
-    );
-  }
+  const ensureValidName = (): string | null => {
+    const validationError = validateUsername(draftName);
+    if (validationError) {
+      setNameError(validationError);
+      return null;
+    }
+    setNameError(null);
+    setUsername(draftName);
+    return draftName.trim();
+  };
 
   const handleCreate = async (event: FormEvent) => {
     event.preventDefault();
     setCreateError(null);
 
+    const playerName = ensureValidName();
+    if (!playerName) return;
+
     try {
       const response = await createRoomMutation({
-        player_name: username,
+        player_name: playerName,
         configuration: {
           category,
           difficulty: difficulty.toLowerCase(),
@@ -102,6 +107,9 @@ export default function CreateLobbyScreen({
   const handleJoin = async (event: FormEvent) => {
     event.preventDefault();
 
+    const playerName = ensureValidName();
+    if (!playerName) return;
+
     if (!isValidRoomCode(joinCode)) {
       setJoinError(`Room codes are ${ROOM_CODE_LENGTH} characters long.`);
       return;
@@ -112,7 +120,7 @@ export default function CreateLobbyScreen({
     try {
       const response = await joinRoomMutation({
         code: normalizeRoomCode(joinCode),
-        player_name: username,
+        player_name: playerName,
         socket_id: getSocketId(),
         role: joinRole,
       }).unwrap();
@@ -143,6 +151,32 @@ export default function CreateLobbyScreen({
           Set the vibe for a brand-new room, or enter a 4-letter code from your host.
         </p>
       </div>
+
+      <label className="flex flex-col gap-1.5 rounded-[24px] border border-[#C1C8C2]/60 bg-white p-5 shadow-sm">
+        <span className="text-xs font-semibold tracking-[0.02em] text-[#1C1C17]">
+          Your player name
+        </span>
+        <input
+          id="lobby-player-name"
+          name="username"
+          type="text"
+          autoComplete="nickname"
+          placeholder="Enter your player name"
+          maxLength={USERNAME_MAX_LENGTH}
+          value={draftName}
+          onChange={(event) => {
+            setDraftName(event.target.value);
+            setNameError(null);
+          }}
+          aria-invalid={Boolean(nameError)}
+          className="w-full max-w-md rounded-2xl border border-[#C1C8C2] bg-[#F7F3EB] px-4 py-3 text-base text-[#1C1C17] outline-none focus:border-[#012D1D] focus:ring-2 focus:ring-[#52B788]/30"
+        />
+        {nameError && (
+          <p role="alert" className="text-xs font-semibold text-[#BA1A1A]">
+            {nameError}
+          </p>
+        )}
+      </label>
 
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
         <article className="flex flex-col justify-between gap-6 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-6 shadow-sm md:p-8 lg:col-span-7">
