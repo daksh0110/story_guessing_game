@@ -108,11 +108,13 @@ export default function JoinLobbyScreen({
               setCode(normalizeRoomCode(event.target.value));
               setError(null);
             }}
+            labelClassName="text-white"
             className="text-center font-display text-3xl font-bold uppercase tracking-[0.3em]"
           />
 
           <OptionGroup
             label="Preferred role"
+            labelClassName="text-white"
             options={ROLE_OPTIONS}
             value={role}
             formatOption={(r) => ROLE_LABELS[r]}
@@ -124,7 +126,12 @@ export default function JoinLobbyScreen({
               Back
             </Button>
 
-            <Button type="submit" variant="secondary" disabled={submitting}>
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={submitting}
+              className="bg-[#D8F3DC] text-[#012D1D] hover:bg-[#C4EBD0] disabled:bg-[#D8F3DC] disabled:text-[#012D1D] disabled:opacity-100"
+            >
               {submitting ? "Joining…" : "Join lobby"}
             </Button>
           </div>
