@@ -46,7 +46,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="app-screen grid min-w-0 items-start gap-2.5 py-0 sm:gap-4 sm:py-0.5 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="app-screen sf-results-screen grid min-w-0 items-start gap-3 py-1 sm:gap-5 sm:py-1 lg:grid-cols-[minmax(0,1fr)_340px]">
       <Card className="relative min-w-0 overflow-hidden border-0 !rounded-2xl !bg-ink !p-3 !text-white shadow-[0_14px_40px_-30px_rgba(25,35,31,.5)] sm:!rounded-[1.65rem] sm:!p-4 lg:col-span-2">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <div>
