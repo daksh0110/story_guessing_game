@@ -36,13 +36,13 @@ export default function HomeScreen() {
   };
 
   return (
-    <div className="app-screen grid items-center gap-10 py-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-16 lg:py-12">
-      <section className="relative space-y-7">
+    <div className="app-screen grid items-center gap-8 py-5 lg:grid-cols-[1.08fr_.92fr] lg:gap-12 lg:py-10">
+      <section className="relative space-y-6">
         <p className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[.14em] text-teal shadow-sm"><span className="h-2 w-2 rounded-full bg-coral" />
           A party game for drawers and detectives
         </p>
 
-        <h1 className="max-w-2xl font-display text-5xl font-bold leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-7xl">
+        <h1 className="max-w-2xl font-display text-5xl font-bold leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-[4.5rem]">
           One story. A thousand ways to draw it.
         </h1>
 
@@ -63,7 +63,7 @@ export default function HomeScreen() {
         </ol>
       </section>
 
-      <Card className="relative overflow-hidden border-0 !bg-ink !text-white p-6 shadow-[0_28px_80px_-30px_rgba(25,35,31,.55)] sm:p-8"><div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[28px] border-white/5" /><div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-teal/20 blur-3xl" />
+      <Card className="relative overflow-hidden border border-ink/10 !bg-teal !text-white p-6 shadow-[0_28px_80px_-30px_rgba(1,45,29,.45)] sm:p-8"><div className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[28px] border-white/5" /><div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-teal/20 blur-3xl" />
         <form onSubmit={handleSubmit} className="relative space-y-6">
           <div>
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[.24em] text-sun">First, the introductions</p><h2 className="font-display text-3xl font-bold tracking-tight">Who is in the story?</h2>
