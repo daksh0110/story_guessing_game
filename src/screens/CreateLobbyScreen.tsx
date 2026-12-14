@@ -73,7 +73,7 @@ export default function CreateLobbyScreen() {
   };
 
   return (
-    <div className={clsx("app-screen", "mx-auto", "max-w-3xl", "space-y-8", "py-4")}>
+    <div className={clsx("app-screen", "mx-auto", "max-w-6xl", "space-y-7", "py-4")}>
       <div>
         <h1
           className={clsx(
@@ -90,7 +90,7 @@ export default function CreateLobbyScreen() {
         </p>
       </div>
 
-      <Card className="border-0 shadow-[0_18px_60px_-30px_rgba(25,35,31,.28)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">\n      <Card className="motion-card border border-ink/10 shadow-[0_18px_60px_-30px_rgba(1,45,29,.28)]">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label
