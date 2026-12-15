@@ -95,10 +95,19 @@ export default function PhaserPartyHome() {
         makeButton("✦  CREATE A PARTY", buttonY, PALETTE.gold, () => navigateTo("/create"));
         makeButton("JOIN WITH A ROOM CODE", buttonY + 76, PALETTE.mint, () => navigateTo("/join"));
 
-        scene.add.text(center, height - 48, "DRAW  •  GUESS  •  REVEAL  •  REPEAT", {
+        scene.add.text(center, height - 49, "DRAW  •  GUESS  •  REVEAL  •  REPEAT", {
           fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "10px", fontStyle: "bold",
           color: "#c7d8cc", align: "center", letterSpacing: 2,
         }).setOrigin(0.5);
+        const links = [
+          { label: "STORY GALLERY", x: center - 125, path: "/gallery" },
+          { label: "LEADERBOARD", x: center, path: "/leaderboard" },
+          { label: "PROFILE", x: center + 125, path: "/profile" },
+        ];
+        links.forEach(link => scene.add.text(link.x, height - 20, link.label, {
+          fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "9px", fontStyle: "bold",
+          color: "#f5c45e", align: "center",
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", () => navigateTo(link.path)));
       }
     }
 
