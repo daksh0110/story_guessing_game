@@ -9,6 +9,7 @@ import CreateLobbyScreen from "@/screens/CreateLobbyScreen";
 import JoinLobbyScreen from "@/screens/JoinLobbyScreen";
 import LobbyScreen from "@/screens/LobbyScreen";
 import GameScreen from "@/screens/GameScreen";
+import { LeaderboardScreen, PlayerProfileScreen } from "@/screens/CommunityScreens";
 
 function RouteScreen({ route }: { route: Route }) {
   switch (route.name) {
@@ -22,6 +23,10 @@ function RouteScreen({ route }: { route: Route }) {
       return <LobbyScreen code={route.code} />;
     case "game":
       return <GameScreen code={route.code} />;
+    case "leaderboard":
+      return <LeaderboardScreen />;
+    case "profile":
+      return <PlayerProfileScreen />;
     case "notFound":
       return (
         <StatusCard
