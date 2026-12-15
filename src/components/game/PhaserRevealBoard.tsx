@@ -19,6 +19,7 @@ const TINTS = [0xd8f3dc, 0xfff1d6, 0xf7f3eb];
 export default function PhaserRevealBoard({ cards, onOpenCard }: Props) {
   const mount = useRef<HTMLDivElement>(null);
   const data = useRef({ cards, onOpenCard });
+  const gameRef = useRef<Phaser.Game | null>(null);
   data.current = { cards, onOpenCard };
 
   useEffect(() => {
@@ -46,6 +47,7 @@ export default function PhaserRevealBoard({ cards, onOpenCard }: Props) {
         this.g = this.add.graphics();
         this.relayout();
         this.scale.on("resize", () => this.relayout());
+        this.events.on("refresh", this.relayout, this);
       }
 
       private relayout() {
@@ -182,12 +184,21 @@ export default function PhaserRevealBoard({ cards, onOpenCard }: Props) {
         render: { antialias: true, roundPixels: true },
         banner: false,
       });
+      gameRef.current = game;
     });
 
     return () => {
       disposed = true;
+      gameRef.current = null;
       game?.destroy(true);
     };
+  }, []);
+
+  useEffect(() => {
+    const game = gameRef.current;
+    if (game?.scene.isActive("phaser-reveal-board")) {
+      game.scene.getScene("phaser-reveal-board").events.emit("refresh");
+    }
   }, [cards]);
 
   return (
