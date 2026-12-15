@@ -12,6 +12,7 @@ import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
 import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
+import PhaserRevealBoard from "@/components/game/PhaserRevealBoard";
 
 type GalleryScreenProps = {
   room: Room;
@@ -263,6 +264,14 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
           )}
         </div>
       )}
+
+      <section className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-xl font-bold text-[#fdf9f1]">The story, drawn by your party</h2>
+          <span className="text-xs text-[#d8e8dc]">{artists.length} comic panels</span>
+        </div>
+        <PhaserRevealBoard cards={artists.map((artist) => ({ name: artist.name, caption: room.scenes[artist.id], strokes: room.drawings[artist.id] }))} />
+      </section>
 
       {/* Revealed Comic Panels + Chat */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
