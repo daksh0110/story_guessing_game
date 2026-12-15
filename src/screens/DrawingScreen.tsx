@@ -15,6 +15,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { useDrawingStrokes } from "@/hooks/useDrawingStrokes";
 import { ROUND_GRACE_MS } from "@/constants/game";
 import PhaserDrawingStage from "@/components/game/PhaserDrawingStage";
+import PhaserRevealBoard from "@/components/game/PhaserRevealBoard";
 import CountdownTimer from "@/components/game/CountdownTimer";
 import DrawingTile from "@/components/game/DrawingTile";
 import ScenePromptCard from "@/components/game/ScenePromptCard";
@@ -232,6 +233,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                   : "You're guessing this round. Watch the artists' drawings appear, then rebuild the story."}
             </p>
 
+            <PhaserRevealBoard cards={artists.map((artist) => ({ name: artist.name, caption: badgeFor(artist.id) ?? "Live sketch in progress", strokes: strokesFor(artist.id) }))} />
             <div className="grid gap-4 sm:grid-cols-2">
               {artists.map((artist) => (
                 <DrawingTile
