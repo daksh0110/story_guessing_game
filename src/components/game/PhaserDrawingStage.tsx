@@ -17,7 +17,7 @@ type Scene = {
 };
 type Game = { destroy(removeCanvas: boolean): void };
 type PhaserApi = { AUTO: number; Scale: { RESIZE: string; CENTER_BOTH: string }; Scene: new (config: { key: string }) => Scene; Game: new (config: object) => Game };
-declare global { interface Window { Phaser?: PhaserApi } }
+
 
 type Props = { readOnly?: boolean; onChange?: (strokes: Stroke[]) => void; onStrokeComplete?: (stroke: Stroke) => void; onUndo?: (stroke: Stroke) => void; onRedo?: (stroke: Stroke) => void; onClear?: () => void };
 const COLORS = [0x183b2c, 0xe66b4e, 0x2875c7, 0xf0b83f];
