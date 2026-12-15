@@ -29,7 +29,7 @@ export default function PhaserDrawingStage({ readOnly = false, onChange, onStrok
   callbacks.current = { onChange, onStrokeComplete, onUndo, onRedo, onClear, readOnly };
 
   useEffect(() => {
-    const Phaser = window.Phaser;
+    const Phaser = window.Phaser as PhaserApi | undefined;
     const parent = mount.current;
     if (!Phaser || !parent) return;
     class SketchScene extends Phaser.Scene {
