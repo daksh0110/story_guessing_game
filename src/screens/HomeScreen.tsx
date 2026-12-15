@@ -5,23 +5,8 @@ import { validateUsername } from "@/utils/validation";
 import { USERNAME_MAX_LENGTH } from "@/constants/game";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import heroFallback from "@/assets/images/hero.png";
-import heroWoodland from "@/assets/images/hero-woodland.jpg";
 
-const HOW_IT_WORKS = [
-  {
-    text: "Artists each get one secret scene card and draw only their panel.",
-    badgeClass: "bg-[#012D1D] text-white",
-  },
-  {
-    text: "Guessers watch the comic come together live, without seeing prompts.",
-    badgeClass: "bg-[#006C48] text-white",
-  },
-  {
-    text: "Everyone reveals the real scenes and scores how close the guess came.",
-    badgeClass: "bg-[#FFF1D6] text-[#4F0E00] border border-[#F4A261]",
-  },
-];
+const AVATARS = ["🦊", "🐸", "🐻", "🐼", "🐯", "🐙"];
 
 export default function HomeScreen() {
   const { username, setUsername } = useSession();
@@ -30,136 +15,79 @@ export default function HomeScreen() {
 
   const continueTo = (path: string) => {
     const validationError = validateUsername(draftName);
-
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
+    if (validationError) { setError(validationError); return; }
     setUsername(draftName);
     navigateTo(path);
   };
-
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     continueTo("/create");
   };
 
   return (
-    <div className="app-screen grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-      <section className="flex flex-col gap-6 lg:col-span-6">
-        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#52B788]/40 bg-[#D8F3DC] px-3.5 py-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#006C48]" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#012D1D]">
-            A party game for drawers &amp; detectives
-          </span>
-        </div>
+    <div className="sf-home app-screen relative isolate min-h-[100svh] overflow-hidden bg-[#0B3024] px-4 py-5 text-white sm:px-8 lg:px-12">
+      <div className="pointer-events-none absolute inset-0 -z-10 opacity-30" style={{backgroundImage:"radial-gradient(#8bc5a0 1px, transparent 1px)",backgroundSize:"24px 24px"}} />
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between">
+        <button type="button" onClick={() => navigateTo("/")} className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#f8e8bd] bg-[#f4a261] text-2xl shadow-[0_4px_0_#8f4c24]">✏️</span>
+          <span className="font-display text-2xl font-bold tracking-tight text-[#fff8e9]">StoryFrames</span>
+        </button>
+        <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#d8f3dc]">The party drawing game</span>
+      </div>
 
-        <div className="flex flex-col gap-4">
-          <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.025em] text-[#012D1D] md:text-[52px] md:leading-[58px]">
-            One story. A thousand ways to draw it.
-          </h1>
-          <p className="max-w-prose text-base leading-6 text-[#414844]">
-            Teams split between sketchpad and detective desk. Artists draw their secret scene card blind, and guessers piece the whole comic together from the drawings alone.
-          </p>
-        </div>
-
-        <ol className="grid grid-cols-1 gap-2">
-          {HOW_IT_WORKS.map((step, index) => (
-            <li
-              key={step.text}
-              className="flex items-center gap-4 rounded-[20px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm"
-            >
-              <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${step.badgeClass}`}
-              >
-                {index + 1}
-              </span>
-              <p className="text-sm leading-[21px] text-[#1C1C17]">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="flex min-w-0 flex-col gap-6 lg:col-span-6">
-        <div className="relative overflow-hidden rounded-[28px] border border-[#C1C8C2]/60 bg-[#1B4332] shadow-sm">
-          <img
-            src={heroWoodland}
-            alt="Woodland friends sketching a comic strip together"
-            className="h-44 w-full object-cover sm:h-56 md:h-64"
-            loading="lazy"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = heroFallback;
-            }}
-          />
-          <div className="flex items-center justify-between gap-2 bg-[#012D1D] px-6 py-2.5 text-white">
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-base text-[#52B788]" aria-hidden="true">
-                groups
-              </span>
-              <span className="text-xs font-semibold tracking-[0.02em] text-white">
-                2–8 Players · 5 min rounds
-              </span>
-            </div>
-            <span className="rounded-full bg-[#1B4332] px-3 py-0.5 text-xs font-semibold text-[#D8F3DC]">
-              Party Edition
-            </span>
+      <main className="mx-auto grid min-h-[calc(100svh-88px)] w-full max-w-[1440px] items-center gap-10 py-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
+        <section className="flex flex-col items-start">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#f4a261]/50 bg-[#f4a261]/10 px-4 py-2 text-xs font-bold text-[#ffd18f]">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#ffd166]" /> 2–8 PLAYERS · ONE VERY SILLY STORY
           </div>
-        </div>
+          <h1 className="max-w-3xl font-display text-[clamp(3.4rem,8vw,7.4rem)] font-bold leading-[.91] tracking-[-.055em] text-[#fff8e9]">
+            Draw a little.<br/><span className="text-[#ffd166]">Guess a lot.</span>
+          </h1>
+          <p className="mt-7 max-w-xl text-base leading-7 text-[#b9d4c4] sm:text-lg">
+            Your friends draw secret scenes. You connect the clues. Somehow, it becomes a story nobody planned.
+          </p>
 
-        <article className="flex flex-col gap-4 rounded-[28px] bg-[#012D1D] p-6 text-white shadow-md md:p-8">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <header className="flex flex-col gap-1">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#F4A261]">
-                First, the introductions
-              </span>
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
-                Who is in the story?
-              </h2>
-              <p className="text-sm text-[#86AF99]">
-                Pick a name your friends will recognize.
-              </p>
-            </header>
+          <div className="mt-10 grid w-full max-w-xl grid-cols-3 gap-3">
+            {AVATARS.slice(0,3).map((avatar, i) => (
+              <div key={avatar} className={`flex min-h-[116px] flex-col items-center justify-center rounded-[26px] border-2 border-white/10 ${i===1?"-translate-y-3 bg-[#f4a261]":"bg-[#164936]"} shadow-[0_6px_0_rgba(0,0,0,.18)`}>
+                <span className="text-4xl">{avatar}</span>
+                <span className={`mt-2 text-[10px] font-extrabold uppercase tracking-widest ${i===1?"text-[#4f260f]":"text-[#c6e3d0"}`}>{["The doodler","The wildcard","The detective"][i]}</span>
+              </div>
+            ))}
+          </div>
 
-            <TextField
-              label="Your name"
-              labelClassName="text-white"
-              name="username"
-              autoComplete="nickname"
-              placeholder="Enter your player name"
-              maxLength={USERNAME_MAX_LENGTH}
-              value={draftName}
-              error={error}
-              onChange={(event) => {
-                setDraftName(event.target.value);
-                setError(null);
-              }}
-            />
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-[#9cbea9]">
+            <span>✦ No drawing skills needed</span><span>✦ Live multiplayer</span><span>✦ Maximum chaos</span>
+          </div>
+        </section>
 
-            <footer className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
-              <Button type="submit" block className="py-3.5">
-                <span className="material-symbols-outlined text-base" aria-hidden="true">
-                  add_circle
-                </span>
-                <span>Create a lobby</span>
+        <section className="relative mx-auto w-full max-w-[560px]">
+          <div className="absolute -right-5 -top-7 rotate-12 rounded-xl bg-[#ffd166] px-4 py-2 font-display text-sm font-bold text-[#4f260f] shadow-lg">LET’S PLAY!</div>
+          <div className="rounded-[34px] border-[3px] border-[#f5e8ce] bg-[#fff9eb] p-5 text-[#173d2c] shadow-[0_14px_0_#061d16,0_30px_70px_rgba(0,0,0,.3)] sm:p-8">
+            <div className="mb-7 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#9b6b3d]">Player one</p>
+                <h2 className="mt-1 font-display text-3xl font-bold">Grab your seat</h2>
+              </div>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d8f3dc] text-2xl">🎟️</span>
+            </div>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <TextField label="Your player name" name="username" autoComplete="nickname" placeholder="What should we call you?" maxLength={USERNAME_MAX_LENGTH} value={draftName} error={error} onChange={(event) => {setDraftName(event.target.value);setError(null);}} />
+              <Button type="submit" block className="!min-h-[60px] !rounded-2xl !border-2 !border-[#7e2d20] !bg-[#c23e2d] !text-lg !font-extrabold !text-white !shadow-[0_5px_0_#7e2d20] hover:!-translate-y-0.5 hover:!bg-[#ad3527]">
+                <span className="material-symbols-outlined" aria-hidden="true">sports_esports</span>
+                Create a game
               </Button>
-
-              <Button
-                variant="secondary"
-                block
-                onClick={() => continueTo("/join")}
-                className="py-3.5"
-              >
-                <span className="material-symbols-outlined text-base" aria-hidden="true">
-                  login
-                </span>
-                <span>Join a lobby</span>
+              <div className="flex items-center gap-3 text-[10px] font-extrabold uppercase tracking-[.18em] text-[#9b9b84]"><span className="h-px flex-1 bg-[#e5ddca]"/> OR JOIN FRIENDS <span className="h-px flex-1 bg-[#e5ddca]"/></div>
+              <Button type="button" variant="secondary" block onClick={() => continueTo("/join")} className="!min-h-[54px] !rounded-2xl !border-2 !border-[#174d37] !bg-[#d8f3dc] !font-extrabold !text-[#174d37] !shadow-[0_4px_0_#9bc9a8]">
+                <span className="material-symbols-outlined" aria-hidden="true">group_add</span>
+                Join with a room code
               </Button>
-            </footer>
-          </form>
-        </article>
-      </section>
+            </form>
+            <p className="mt-6 text-center text-[11px] font-medium text-[#8b8b75]">A tiny party game for your favorite people.</p>
+          </div>
+          <div className="mt-6 flex justify-center gap-2 text-xs font-bold text-[#c6e3d0]"><span>🎨 Draw</span><span>→</span><span>🕵️ Guess</span><span>→</span><span>😂 Reveal</span></div>
+        </section>
+      </main>
     </div>
   );
 }
