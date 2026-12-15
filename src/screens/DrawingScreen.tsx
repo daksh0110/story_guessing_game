@@ -14,7 +14,7 @@ import { publishDrawingEvent } from "@/services/drawingChannel";
 import { useCountdown } from "@/hooks/useCountdown";
 import { useDrawingStrokes } from "@/hooks/useDrawingStrokes";
 import { ROUND_GRACE_MS } from "@/constants/game";
-import DrawingCanvas from "@/components/ui/drawing/DrawingCanvas";
+import PhaserDrawingStage from "@/components/game/PhaserDrawingStage";
 import CountdownTimer from "@/components/game/CountdownTimer";
 import DrawingTile from "@/components/game/DrawingTile";
 import ScenePromptCard from "@/components/game/ScenePromptCard";
@@ -185,7 +185,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
 
           {/* Center: Sketchpad & Tools */}
           <section className="order-1 flex flex-col gap-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm lg:order-2 lg:col-span-6">
-            <DrawingCanvas
+            <PhaserDrawingStage
               readOnly={submitted || timeUp || room.status !== RoomStatus.DRAWING}
               onChange={(strokes) => {
                 strokesRef.current = strokes;
