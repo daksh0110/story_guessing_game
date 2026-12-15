@@ -161,7 +161,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
     }
   };
   return (
-    <div className="app-screen grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+    <div className="app-screen mx-auto grid min-h-[100svh] w-full max-w-[1440px] grid-cols-1 items-start gap-4 bg-[#0b3024] px-4 py-5 text-white sm:px-7 lg:grid-cols-12 lg:px-10">
       {/* Left 8 Cols: Roles & Teams + Conversation */}
       <div className="flex flex-col gap-4 lg:col-span-8">
         <section className="flex flex-col gap-3 rounded-[22px] border border-[#C1C8C2]/60 bg-white p-4 shadow-sm sm:p-5">
