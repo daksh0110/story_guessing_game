@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo, type Route } from "@/hooks/useHashRoute";
-import PhaserWorldBackdrop from "@/components/game/PhaserWorldBackdrop";
 
 type AppLayoutProps = { children: ReactNode; activeRoute: Route["name"] };
 
@@ -25,8 +24,7 @@ export default function AppLayout({ children, activeRoute }: AppLayoutProps) {
 
   return (
     <div className="relative isolate flex min-h-[100svh] w-full flex-col overflow-x-clip bg-[#08291f] text-[#173d2c]">
-      <PhaserWorldBackdrop />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_38%,transparent_20%,rgba(2,19,14,.42)_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[radial-gradient(ellipse_at_18%_8%,rgba(82,142,91,.26),transparent_35%),radial-gradient(ellipse_at_90%_35%,rgba(244,162,97,.12),transparent_30%),radial-gradient(ellipse_at_50%_100%,rgba(27,71,52,.8),transparent_55%),#08291f]"><div className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(216,243,220,.8)_1px,transparent_1px)] [background-size:28px_28px]" /></div>
 
       <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-3 pb-2 pt-[max(.65rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
         <button type="button" onClick={() => navigateTo("/")} aria-label="StoryFrames home" className="group inline-flex min-w-0 items-center gap-2.5 rounded-2xl border border-[#f4a261]/45 bg-[#0b3024]/90 px-3 py-2 text-left shadow-[0_4px_0_rgba(2,19,14,.55)] backdrop-blur-md transition hover:-translate-y-0.5 sm:px-4">
