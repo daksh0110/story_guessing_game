@@ -9,7 +9,7 @@ import CreateLobbyScreen from "@/screens/CreateLobbyScreen";
 import JoinLobbyScreen from "@/screens/JoinLobbyScreen";
 import LobbyScreen from "@/screens/LobbyScreen";
 import GameScreen from "@/screens/GameScreen";
-import { LeaderboardScreen, PlayerProfileScreen } from "@/screens/CommunityScreens";
+import { LeaderboardScreen, PlayerProfileScreen, StoryGalleryScreen } from "@/screens/CommunityScreens";
 
 function RouteScreen({ route }: { route: Route }) {
   switch (route.name) {
@@ -27,6 +27,8 @@ function RouteScreen({ route }: { route: Route }) {
       return <LeaderboardScreen />;
     case "profile":
       return <PlayerProfileScreen />;
+    case "gallery":
+      return <StoryGalleryScreen />;
     case "notFound":
       return (
         <StatusCard
