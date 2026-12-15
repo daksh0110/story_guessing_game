@@ -493,7 +493,7 @@ export default function PhaserDrawingStage({
     void waitForUiFonts().then(() => {
       if (disposed || !parent.isConnected) return;
       game = new Phaser.Game({
-        type: Phaser.AUTO,
+        type: Phaser.CANVAS,
         parent,
         backgroundColor: "#012d1d",
         scale: {
