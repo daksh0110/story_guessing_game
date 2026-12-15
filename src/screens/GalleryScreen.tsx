@@ -7,11 +7,9 @@ import { useAppDispatch } from "@/store";
 import { clearSession } from "@/store/slices/gameSlice";
 import { getErrorMessage } from "@/utils/errors";
 import DrawingLightbox, { type LightboxDrawing } from "@/components/game/DrawingLightbox";
-import DrawingTile from "@/components/game/DrawingTile";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
-import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 import PhaserRevealBoard from "@/components/game/PhaserRevealBoard";
 
 type GalleryScreenProps = {
@@ -45,8 +43,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="app-screen flex min-h-[100svh] flex-col gap-4 bg-[#0b3024] px-4 py-5 text-white sm:px-7 lg:px-10">
-      <PhaserSceneBanner variant="reveal" title="The comic is in!" subtitle="The secret scenes are revealed. See how close the team got to the original story." detail="ROUND COMPLETE · STORY REVEALED" />
+    <div className="app-screen flex flex-col gap-4">
       {/* Compact Forest Green Reveal Banner */}
       <section className="flex flex-col justify-between gap-4 rounded-[28px] bg-[#012D1D] px-6 py-5 text-white shadow-sm md:flex-row md:items-center">
         <div className="flex flex-col gap-1">
@@ -265,15 +262,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </div>
       )}
 
-      <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold text-[#fdf9f1]">The story, drawn by your party</h2>
-          <span className="text-xs text-[#d8e8dc]">{artists.length} comic panels</span>
-        </div>
-        <PhaserRevealBoard cards={artists.map((artist) => ({ name: artist.name, caption: room.scenes[artist.id], strokes: room.drawings[artist.id] }))} />
-      </section>
-
-      {/* Revealed Comic Panels + Chat */}
+      {/* Revealed Comic Panels (Phaser) + Chat */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <section className="flex flex-col gap-2 lg:col-span-8">
           <div className="flex items-center justify-between">
@@ -283,27 +272,22 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
             <span className="text-xs text-[#414844]">Tap any frame to inspect</span>
           </div>
 
-          <div className="motion-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-            {artists.map((artist) => {
-              const strokes = room.drawings[artist.id];
-              const caption = room.scenes[artist.id];
-
-              return (
-                <DrawingTile
-                  key={artist.id}
-                  name={artist.name}
-                  strokes={strokes}
-                  caption={caption}
-                  placeholder="No drawing was submitted"
-                  onOpen={
-                    strokes
-                      ? () => setFocused({ name: artist.name, strokes, caption })
-                      : undefined
-                  }
-                />
-              );
-            })}
-          </div>
+          <PhaserRevealBoard
+            cards={artists.map((artist) => ({
+              name: artist.name,
+              caption: room.scenes[artist.id],
+              strokes: room.drawings[artist.id],
+            }))}
+            onOpenCard={(card) => {
+              if (card.strokes) {
+                setFocused({
+                  name: card.name,
+                  strokes: card.strokes,
+                  caption: card.caption,
+                });
+              }
+            }}
+          />
         </section>
 
         <aside className="lg:col-span-4 lg:sticky lg:top-20">

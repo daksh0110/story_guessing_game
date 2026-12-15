@@ -1,49 +1,190 @@
 import { useEffect, useRef } from "react";
+import Phaser from "phaser";
 import type { Stroke } from "@/types/drawing";
 
-type Card = { name: string; caption?: string; strokes?: Stroke[] };
-type Graphics = { clear():Graphics; fillStyle(color:number,alpha?:number):Graphics; fillRoundedRect(x:number,y:number,w:number,h:number,r:number):Graphics; lineStyle(w:number,color:number,alpha?:number):Graphics; beginPath():Graphics; moveTo(x:number,y:number):Graphics; lineTo(x:number,y:number):Graphics; strokePath():Graphics };
-type Text = { setOrigin(x:number,y?:number):Text };
-type Scene = { add:{graphics():Graphics;text(x:number,y:number,text:string,style:object):Text}; scale:{width:number;height:number;on(event:string,cb:()=>void):void} };
-type Game = {destroy(removeCanvas:boolean):void};
-type PhaserApi = {AUTO:number;Scale:{RESIZE:string;CENTER_BOTH:string};Scene:new(config:{key:string})=>Scene;Game:new(config:object)=>Game};
+export type RevealCard = {
+  name: string;
+  caption?: string;
+  strokes?: Stroke[];
+};
 
-export default function PhaserRevealBoard({cards}:{cards:Card[]}){
- const mount=useRef<HTMLDivElement>(null);
- const data=useRef(cards);data.current=cards;
- useEffect(()=>{
-  const Phaser=window.Phaser as PhaserApi | undefined,parent=mount.current;if(!Phaser||!parent)return;
-  class RevealScene extends Phaser.Scene{
-   constructor(){super({key:"phaser-reveal-board"});}
-   create(){
-    const scene=this as unknown as Scene;const g=scene.add.graphics();
-    const draw=()=>{
-     g.clear();const w=scene.scale.width;const cols=w<620?1:2;const gap=14;const cardW=(w-gap*(cols+1))/cols;const cardH=190;
-     data.current.forEach((card,index)=>{
-      const col=index%cols,row=Math.floor(index/cols);const x=gap+col*(cardW+gap),y=gap+row*(cardH+gap);
-      g.fillStyle(0x0a2c20,.25).fillRoundedRect(x,y+5,cardW,cardH,16);
-      g.fillStyle(0xfff8e9,1).fillRoundedRect(x,y,cardW,cardH,16);
-      g.fillStyle([0xe5f0e1,0xffedcf,0xf8dfd8][index%3],1).fillRoundedRect(x+9,y+9,cardW-18,cardH-58,11);
-      const area={x:x+12,y:y+12,w:cardW-24,h:cardH-64};
-      (card.strokes??[]).forEach(stroke=>{
-       if(stroke.points.length<1)return;
-       const color=stroke.tool==="eraser"?0xe5f0e1:Number.parseInt(stroke.color.replace("#",""),16);
-       g.lineStyle(Math.max(1,stroke.size*area.w),color,1);
-       g.beginPath();stroke.points.forEach(([px,py],i)=>{const xx=area.x+px*area.w,yy=area.y+py*area.w;if(i===0)g.moveTo(xx,yy);else g.lineTo(xx,yy);});g.strokePath();
-      });
-     });
+type Props = {
+  cards: RevealCard[];
+  onOpenCard?: (card: RevealCard) => void;
+};
+
+const TINTS = [0xd8f3dc, 0xfff1d6, 0xf7f3eb];
+
+export default function PhaserRevealBoard({ cards, onOpenCard }: Props) {
+  const mount = useRef<HTMLDivElement>(null);
+  const data = useRef({ cards, onOpenCard });
+  data.current = { cards, onOpenCard };
+
+  useEffect(() => {
+    const parent = mount.current;
+    if (!parent) return;
+
+    const calcHeight = (w: number, count: number) => {
+      const cols = w < 600 ? 1 : 2;
+      const rows = Math.max(1, Math.ceil(Math.max(1, count) / cols));
+      const gap = 12;
+      const cardH = w < 600 ? 184 : 196;
+      return gap + rows * (cardH + gap);
     };
-    data.current.forEach((card,index)=>{
-     const cols=scene.scale.width<620?1:2,gap=14,cardW=(scene.scale.width-gap*(cols+1))/cols,cardH=190;
-     const col=index%cols,row=Math.floor(index/cols),x=gap+col*(cardW+gap),y=gap+row*(cardH+gap);
-     scene.add.text(x+12,y+cardH-45,card.name,{fontFamily:"Fredoka,sans-serif",fontSize:"15px",fontStyle:"bold",color:"#123d2d"});
-     scene.add.text(x+12,y+cardH-25,(card.caption??"Secret scene revealed").slice(0,Math.max(24,Math.floor(cardW/7))),{fontFamily:"Plus Jakarta Sans,sans-serif",fontSize:"9px",color:"#52685b"});
+
+    class RevealScene extends Phaser.Scene {
+      private g?: Phaser.GameObjects.Graphics;
+      private items: Phaser.GameObjects.GameObject[] = [];
+
+      constructor() {
+        super({ key: "phaser-reveal-board" });
+      }
+
+      create() {
+        this.cameras.main.setBackgroundColor("#012d1d");
+        this.g = this.add.graphics();
+        this.relayout();
+        this.scale.on("resize", () => this.relayout());
+      }
+
+      private relayout() {
+        if (!this.g) return;
+        this.items.forEach((obj) => obj.destroy());
+        this.items = [];
+        this.g.clear();
+
+        const w = Math.max(260, this.scale.width);
+        const list = data.current.cards;
+        const cols = w < 600 ? 1 : 2;
+        const gap = 12;
+        const cardW = (w - gap * (cols + 1)) / cols;
+        const cardH = w < 600 ? 184 : 196;
+        const totalH = calcHeight(w, list.length);
+
+        if (Math.abs(this.scale.height - totalH) > 2) {
+          this.scale.resize(w, totalH);
+        }
+
+        if (list.length === 0) {
+          this.items.push(
+            this.add
+              .text(w / 2, totalH / 2, "Waiting for artists' panels…", {
+                fontFamily: "Plus Jakarta Sans, sans-serif",
+                fontSize: "13px",
+                color: "#D8F3DC",
+              })
+              .setOrigin(0.5),
+          );
+          return;
+        }
+
+        list.forEach((card, index) => {
+          const col = index % cols;
+          const row = Math.floor(index / cols);
+          const x = gap + col * (cardW + gap);
+          const y = gap + row * (cardH + gap);
+
+          this.g
+            ?.fillStyle(0xffffff, 1)
+            .fillRoundedRect(x, y, cardW, cardH, 16);
+          const bgTint = TINTS[index % TINTS.length];
+          this.g
+            ?.fillStyle(bgTint, 1)
+            .fillRoundedRect(x + 8, y + 8, cardW - 16, cardH - 58, 12);
+
+          const area = {
+            x: x + 12,
+            y: y + 12,
+            w: cardW - 24,
+            h: cardH - 66,
+          };
+
+          (card.strokes ?? []).forEach((stroke) => {
+            if (!stroke.points.length) return;
+            const color =
+              stroke.tool === "eraser"
+                ? bgTint
+                : Number.parseInt(stroke.color.replace("#", ""), 16);
+            const lw = Math.max(1.2, stroke.size * area.w);
+            this.g?.lineStyle(lw, color, 1);
+
+            if (stroke.points.length === 1) {
+              const [px, py] = stroke.points[0];
+              this.g
+                ?.fillStyle(color, 1)
+                .fillCircle(area.x + px * area.w, area.y + py * area.w, lw / 2);
+              return;
+            }
+
+            this.g?.beginPath();
+            stroke.points.forEach(([px, py], i) => {
+              const xx = area.x + px * area.w;
+              const yy = area.y + py * area.w;
+              if (i === 0) this.g?.moveTo(xx, yy);
+              else this.g?.lineTo(xx, yy);
+            });
+            this.g?.strokePath();
+          });
+
+          this.items.push(
+            this.add.text(x + 12, y + cardH - 44, card.name, {
+              fontFamily: "Rubik, Plus Jakarta Sans, sans-serif",
+              fontSize: "14px",
+              fontStyle: "bold",
+              color: "#012D1D",
+            }),
+          );
+
+          const captionText = card.caption ?? "Secret scene";
+          const maxChars = Math.max(20, Math.floor((cardW - 24) / 6));
+          const trimmed =
+            captionText.length > maxChars
+              ? `${captionText.slice(0, maxChars - 1)}…`
+              : captionText;
+
+          this.items.push(
+            this.add.text(x + 12, y + cardH - 24, trimmed, {
+              fontFamily: "Plus Jakarta Sans, sans-serif",
+              fontSize: "10px",
+              color: "#414844",
+            }),
+          );
+
+          if (card.strokes && data.current.onOpenCard) {
+            const zone = this.add
+              .zone(x + cardW / 2, y + cardH / 2, cardW, cardH)
+              .setInteractive({ useHandCursor: true })
+              .on("pointerdown", () => data.current.onOpenCard?.(card));
+            this.items.push(zone);
+          }
+        });
+      }
+    }
+
+    const initialW = parent.clientWidth || 720;
+    const game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent,
+      backgroundColor: "#012d1d",
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: initialW,
+        height: calcHeight(initialW, cards.length),
+      },
+      scene: [RevealScene],
+      render: { antialias: true, roundPixels: true },
+      banner: false,
     });
-    scene.scale.on("resize",draw);draw();
-   }
-  }
-  const game=new Phaser.Game({type:Phaser.AUTO,parent,backgroundColor:"#123d2d",scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH,width:900,height:410},scene:[RevealScene],render:{antialias:true,roundPixels:true},banner:false});
-  return()=>game.destroy(true);
- },[]);
- return <div ref={mount} className="min-h-[220px] w-full overflow-hidden rounded-3xl bg-[#123d2d] p-2 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" aria-label="Phaser-rendered comic reveal panels"/>;
+
+    return () => game.destroy(true);
+  }, [cards]);
+
+  return (
+    <div
+      ref={mount}
+      className="w-full overflow-hidden rounded-[20px] bg-[#012D1D] p-1.5 shadow-sm [&>canvas]:block [&>canvas]:w-full"
+      aria-label="Phaser-rendered comic reveal panels"
+    />
+  );
 }

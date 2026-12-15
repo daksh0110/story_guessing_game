@@ -1,143 +1,261 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Phaser from "phaser";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
+import { validateUsername } from "@/utils/validation";
+import { USERNAME_MAX_LENGTH } from "@/constants/game";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 
-type PhaserText = {
-  setOrigin(x: number, y?: number): PhaserText;
-  setInteractive(config?: object): PhaserText;
-  on(event: string, callback: () => void): PhaserText;
-  setText(value: string): PhaserText;
-  setStyle(style: object): PhaserText;
-  setColor(value: string): PhaserText;
-  setDepth(value: number): PhaserText;
-};
-type PhaserGraphics = {
-  fillStyle(color: number, alpha?: number): PhaserGraphics;
-  fillRoundedRect(x: number, y: number, width: number, height: number, radius: number): PhaserGraphics;
-  lineStyle(width: number, color: number, alpha?: number): PhaserGraphics;
-  strokeRoundedRect(x: number, y: number, width: number, height: number, radius: number): PhaserGraphics;
-  fillCircle(x: number, y: number, radius: number): PhaserGraphics;
-};
-type PhaserScene = {
-  add: { graphics(): PhaserGraphics; text(x: number, y: number, value: string, style: object): PhaserText };
-  input: { keyboard?: { on(event: string, callback: (event: KeyboardEvent) => void): void } };
-  scale: { width: number; height: number };
-  cameras: { main: { setBackgroundColor(color: string): void } };
-};
-type PhaserGame = { destroy(removeCanvas: boolean): void };
-type PhaserApi = {
-  AUTO: number;
-  Scale: { RESIZE: string; CENTER_BOTH: string };
-  Scene: new (config: { key: string }) => PhaserScene;
-  Game: new (config: object) => PhaserGame;
-};
-declare global { interface Window { Phaser?: PhaserApi } }
+const HOW_IT_WORKS = [
+  {
+    text: "Artists each get one secret scene card and draw only their panel.",
+    badgeClass: "bg-[#012D1D] text-white",
+  },
+  {
+    text: "Guessers watch the comic come together live, without seeing prompts.",
+    badgeClass: "bg-[#006C48] text-white",
+  },
+  {
+    text: "Everyone reveals the real scenes and scores how close the guess came.",
+    badgeClass: "bg-[#FFF1D6] text-[#4F0E00] border border-[#F4A261]",
+  },
+];
 
-const PALETTE = { forest: 0x123d2d, deep: 0x092a20, cream: 0xfff8e9, coral: 0xe66b4e, mint: 0xa8dfbf, gold: 0xf5c45e, ink: 0x183b2c };
-
-export default function PhaserPartyHome() {
+function PhaserWoodlandStage() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const { username, setUsername } = useSession();
 
   useEffect(() => {
-    const Phaser = window.Phaser;
     const parent = mountRef.current;
-    if (!Phaser || !parent) return;
+    if (!parent) return;
 
-    class PartyMenuScene extends Phaser.Scene {
-      constructor() { super({ key: "party-menu" }); }
+    class WoodlandStageScene extends Phaser.Scene {
+      private bg?: Phaser.GameObjects.Graphics;
+      private items: Phaser.GameObjects.GameObject[] = [];
+      private mascots: Phaser.GameObjects.Text[] = [];
+
+      constructor() {
+        super({ key: "woodland-stage" });
+      }
+
       create() {
-        const scene = this as unknown as PhaserScene;
-        const graphics = scene.add.graphics();
-        const width = scene.scale.width;
-        const height = scene.scale.height;
-        scene.cameras.main.setBackgroundColor("#092a20");
+        this.cameras.main.setBackgroundColor("#012d1d");
+        this.bg = this.add.graphics();
+        this.relayout();
+        this.scale.on("resize", () => this.relayout());
+      }
 
-        // Party-stage backdrop with confetti and a warm spotlight.
-        graphics.fillStyle(PALETTE.forest, 1).fillRoundedRect(14, 14, width - 28, height - 28, 30);
-        graphics.fillStyle(PALETTE.gold, 0.12).fillCircle(width * 0.5, height * 0.24, Math.min(width, height) * 0.34);
-        for (let i = 0; i < 38; i++) {
-          const x = 30 + ((i * 79) % Math.max(1, width - 60));
-          const y = 30 + ((i * 47) % Math.max(1, height - 60));
-          graphics.fillStyle([PALETTE.gold, PALETTE.coral, PALETTE.mint][i % 3], 0.65).fillCircle(x, y, i % 4 === 0 ? 3 : 1.5);
+      private relayout() {
+        if (!this.bg) return;
+        this.items.forEach((o) => o.destroy());
+        this.items = [];
+        this.mascots = [];
+        this.bg.clear();
+
+        const w = Math.max(260, this.scale.width);
+        const h = Math.max(180, this.scale.height);
+        const compact = w < 440;
+
+        this.bg.fillStyle(0x012d1d, 1).fillRoundedRect(0, 0, w, h, 24);
+        this.bg
+          .fillStyle(0xf4a261, 0.14)
+          .fillCircle(w * 0.5, h * 0.44, Math.min(w, h) * 0.38);
+
+        for (let i = 0; i < 22; i++) {
+          const cx = ((i * 79 + 21) % Math.max(20, w - 24)) + 12;
+          const cy = ((i * 47 + 15) % Math.max(20, h - 24)) + 12;
+          this.bg
+            .fillStyle([0xf4a261, 0xc23e2d, 0x52b788][i % 3], 0.65)
+            .fillCircle(cx, cy, i % 4 === 0 ? 3 : 1.6);
         }
 
-        const center = width / 2;
-        const titleY = Math.max(80, height * 0.17);
-        scene.add.text(center, titleY, "✦ STORYFRAMES ✦", {
-          fontFamily: "Fredoka, sans-serif", fontSize: width < 520 ? "32px" : "48px",
-          fontStyle: "bold", color: "#fff8e9", align: "center", letterSpacing: 2,
-        }).setOrigin(0.5);
-        scene.add.text(center, titleY + 48, "ONE STORY. A THOUSAND WAYS TO DRAW IT.", {
-          fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: width < 520 ? "10px" : "13px",
-          fontStyle: "bold", color: "#a8dfbf", align: "center", letterSpacing: 2,
-        }).setOrigin(0.5);
+        const cx = w / 2;
+        const cy = h * 0.45;
+        const spread = compact ? 64 : 88;
+        const radius = compact ? 30 : 38;
 
-        const mascotY = titleY + (width < 520 ? 125 : 155);
-        graphics.fillStyle(PALETTE.gold, 1).fillCircle(center - 76, mascotY, 43);
-        graphics.fillStyle(PALETTE.coral, 1).fillCircle(center + 4, mascotY + 13, 38);
-        graphics.fillStyle(PALETTE.mint, 1).fillCircle(center + 82, mascotY - 4, 42);
-        scene.add.text(center - 76, mascotY - 4, "🦊", { fontSize: "43px" }).setOrigin(0.5);
-        scene.add.text(center + 4, mascotY + 5, "🐸", { fontSize: "39px" }).setOrigin(0.5);
-        scene.add.text(center + 82, mascotY - 7, "🐱", { fontSize: "42px" }).setOrigin(0.5);
+        const badges = [
+          { x: cx - spread, y: cy + 6, color: 0xf4a261, emoji: "🦊" },
+          { x: cx, y: cy - 8, color: 0xc23e2d, emoji: "🐸" },
+          { x: cx + spread, y: cy + 6, color: 0x52b788, emoji: "🐱" },
+        ];
 
-        scene.add.text(center, mascotY + 58, "YOUR PARTY NAME", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "10px", fontStyle: "bold", color: "#c7d8cc", letterSpacing: 2 }).setOrigin(0.5);
-        graphics.fillStyle(PALETTE.deep, 0.75).fillRoundedRect(center - Math.min(155, width / 2 - 28), mascotY + 70, Math.min(310, width - 56), 40, 12);
-        let currentName = username;
-        const nameField = scene.add.text(center, mascotY + 90, currentName || "Type your name, then press Enter", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "13px", color: currentName ? "#fff8e9" : "#a8dfbf", align: "center" }).setOrigin(0.5);
-        scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
-          if (event.key === "Enter") { setUsername(currentName.trim()); return; }
-          if (event.key === "Backspace") currentName = currentName.slice(0, -1);
-          else if (event.key.length === 1 && currentName.length < 18) currentName += event.key;
-          nameField.setText(currentName || "Type your name, then press Enter").setColor(currentName ? "#fff8e9" : "#a8dfbf");
+        badges.forEach((b, idx) => {
+          this.bg?.fillStyle(b.color, 1).fillCircle(b.x, b.y, radius);
+          const emojiObj = this.add
+            .text(b.x, b.y, b.emoji, {
+              fontSize: compact ? "30px" : "38px",
+            })
+            .setOrigin(0.5);
+
+          this.tweens.add({
+            targets: emojiObj,
+            y: b.y - 6,
+            duration: 1300 + idx * 220,
+            yoyo: true,
+            repeat: -1,
+            ease: "Sine.easeInOut",
+          });
+
+          this.items.push(emojiObj);
+          this.mascots.push(emojiObj);
         });
 
-        const buttonY = Math.min(height - 105, mascotY + 125);
-        const buttonWidth = Math.min(310, width - 70);
-        const makeButton = (label: string, y: number, color: number, action: () => void) => {
-          const x = center - buttonWidth / 2;
-          graphics.fillStyle(PALETTE.deep, 1).fillRoundedRect(x, y + 5, buttonWidth, 58, 17);
-          graphics.fillStyle(color, 1).fillRoundedRect(x, y, buttonWidth, 58, 17);
-          scene.add.text(center, y + 29, label, {
-            fontFamily: "Fredoka, sans-serif", fontSize: "22px", fontStyle: "bold",
-            color: "#123d2d", align: "center",
-          }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", action);
-        };
-        makeButton("✦  CREATE A PARTY", buttonY, PALETTE.gold, () => navigateTo("/create"));
-        makeButton("JOIN WITH A ROOM CODE", buttonY + 76, PALETTE.mint, () => navigateTo("/join"));
-
-        scene.add.text(center, height - 49, "DRAW  •  GUESS  •  REVEAL  •  REPEAT", {
-          fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "10px", fontStyle: "bold",
-          color: "#c7d8cc", align: "center", letterSpacing: 2,
-        }).setOrigin(0.5);
-        const links = [
-          { label: "STORY GALLERY", x: center - 125, path: "/gallery" },
-          { label: "LEADERBOARD", x: center, path: "/leaderboard" },
-          { label: "PROFILE", x: center + 125, path: "/profile" },
-        ];
-        links.forEach(link => scene.add.text(link.x, height - 20, link.label, {
-          fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "9px", fontStyle: "bold",
-          color: "#f5c45e", align: "center",
-        }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", () => navigateTo(link.path)));
+        this.items.push(
+          this.add
+            .text(cx, h - 24, "2–8 PLAYERS · LIVE SKETCHING · INSTANT REVEAL", {
+              fontFamily: "Geist Mono, monospace",
+              fontSize: compact ? "9px" : "10px",
+              fontStyle: "bold",
+              color: "#D8F3DC",
+            })
+            .setOrigin(0.5),
+        );
       }
     }
 
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent,
-      backgroundColor: "#092a20",
-      scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: 960, height: 640 },
-      render: { antialias: true, pixelArt: false, roundPixels: true },
-      scene: [PartyMenuScene],
+      backgroundColor: "#012d1d",
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: parent.clientWidth || 560,
+        height: parent.clientHeight || 220,
+      },
+      scene: [WoodlandStageScene],
+      render: { antialias: true, roundPixels: true },
       banner: false,
     });
-    return () => game.destroy(true);
-  }, [username, setUsername]);
 
-  return <main className="min-h-[100svh] w-full overflow-hidden bg-[#092a20] p-2 sm:p-4">
-    <div className="mx-auto flex min-h-[calc(100svh-1rem)] w-full max-w-[1280px] items-center justify-center">
-      <div ref={mountRef} className="h-[min(860px,calc(100svh-2rem))] w-full overflow-hidden rounded-[30px] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" />
+    return () => game.destroy(true);
+  }, []);
+
+  return (
+    <div
+      ref={mountRef}
+      className="h-[190px] w-full overflow-hidden rounded-[24px] bg-[#012D1D] shadow-sm sm:h-[220px] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full"
+      aria-label="StoryFrames woodland party stage"
+    />
+  );
+}
+
+export default function PhaserPartyHome() {
+  const { username, setUsername } = useSession();
+  const [draftName, setDraftName] = useState(username);
+  const [error, setError] = useState<string | null>(null);
+
+  const continueTo = (path: string) => {
+    const validationError = validateUsername(draftName);
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setUsername(draftName);
+    navigateTo(path);
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    continueTo("/create");
+  };
+
+  return (
+    <div className="app-screen grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+      <section className="flex flex-col gap-5 lg:col-span-6">
+        <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#52B788]/40 bg-[#D8F3DC] px-3.5 py-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#006C48]" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#012D1D]">
+            A party game for drawers &amp; detectives
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-[32px] font-bold leading-[38px] tracking-[-0.025em] text-[#012D1D] md:text-[50px] md:leading-[56px]">
+            One story. A thousand ways to draw it.
+          </h1>
+          <p className="max-w-prose text-sm leading-6 text-[#414844] sm:text-base">
+            Teams split between sketchpad and detective desk. Artists draw their
+            secret scene card blind, and guessers piece the whole comic together
+            from the drawings alone.
+          </p>
+        </div>
+
+        <ol className="grid grid-cols-1 gap-2">
+          {HOW_IT_WORKS.map((step, index) => (
+            <li
+              key={step.text}
+              className="flex items-center gap-3.5 rounded-[18px] border border-[#C1C8C2]/60 bg-white p-3.5 shadow-sm"
+            >
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${step.badgeClass}`}
+              >
+                {index + 1}
+              </span>
+              <p className="text-sm leading-[20px] text-[#1C1C17]">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="flex min-w-0 flex-col gap-4 lg:col-span-6">
+        <PhaserWoodlandStage />
+
+        <article className="flex flex-col gap-4 rounded-[24px] bg-[#012D1D] p-5 text-white shadow-md sm:p-7">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <header className="flex flex-col gap-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#F4A261]">
+                First, the introductions
+              </span>
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-white">
+                Who is in the story?
+              </h2>
+              <p className="text-sm text-[#86AF99]">
+                Pick a name your friends will recognize.
+              </p>
+            </header>
+
+            <TextField
+              label="Your name"
+              labelClassName="text-white"
+              name="username"
+              autoComplete="nickname"
+              placeholder="Enter your player name"
+              maxLength={USERNAME_MAX_LENGTH}
+              value={draftName}
+              error={error}
+              onChange={(event) => {
+                setDraftName(event.target.value);
+                setError(null);
+              }}
+            />
+
+            <footer className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
+              <Button type="submit" block className="py-3.5">
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  add_circle
+                </span>
+                <span>Create a lobby</span>
+              </Button>
+
+              <Button
+                variant="secondary"
+                block
+                onClick={() => continueTo("/join")}
+                className="py-3.5"
+              >
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  login
+                </span>
+                <span>Join a lobby</span>
+              </Button>
+            </footer>
+          </form>
+        </article>
+      </section>
     </div>
-    <div className="sr-only" aria-live="polite">StoryFrames party game. Create a party or join with a room code.</div>
-  </main>;
+  );
 }

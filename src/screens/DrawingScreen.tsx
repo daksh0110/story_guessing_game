@@ -108,9 +108,9 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
         : "Drawing";
 
   return (
-    <div className="app-screen flex min-h-[100svh] flex-col gap-4 bg-[#0b3024] px-4 py-5 text-white sm:px-7 lg:px-10">
+    <div className="app-screen flex flex-col gap-4">
       {/* Compact Stage Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-white/15 bg-[#164936] px-4 py-3 text-white shadow-[0_5px_0_#061d16]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[20px] border border-[#C1C8C2]/60 bg-white px-3.5 py-2.5 shadow-sm sm:px-4">
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-[#F7F3EB] px-3 py-1 font-mono text-xs font-semibold text-[#414844]">
             {room.code} · {phaseLabel}

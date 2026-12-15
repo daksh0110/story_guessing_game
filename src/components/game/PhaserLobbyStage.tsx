@@ -1,14 +1,173 @@
-import { useEffect,useRef } from "react";
+import { useEffect, useRef } from "react";
+import Phaser from "phaser";
 import type { Player } from "@/types/game";
-type Graphics={fillStyle(c:number,a?:number):Graphics;fillRoundedRect(x:number,y:number,w:number,h:number,r:number):Graphics;fillCircle(x:number,y:number,r:number):Graphics};
-type Text={setOrigin(x:number,y?:number):Text};
-type Scene={add:{graphics():Graphics;text(x:number,y:number,t:string,s:object):Text};scale:{width:number;height:number;on(e:string,cb:()=>void):void}};
-type Game={destroy(r:boolean):void};type PhaserApi={AUTO:number;Scale:{RESIZE:string;CENTER_BOTH:string};Scene:new(c:{key:string})=>Scene;Game:new(c:object)=>Game};
-export default function PhaserLobbyStage({players,readyCount,capacity,roomCode}:{players:Player[];readyCount:number;capacity:number;roomCode:string}){
- const host=useRef<HTMLDivElement>(null);const live=useRef({players,readyCount,capacity,roomCode});live.current={players,readyCount,capacity,roomCode};
- useEffect(()=>{const P=window.Phaser as PhaserApi | undefined,parent=host.current;if(!P||!parent)return;
- class LobbyScene extends P.Scene{constructor(){super({key:"phaser-lobby-stage"});}create(){const scene=this as unknown as Scene,g=scene.add.graphics();const draw=()=>{g.fillStyle(0x123d2d,1).fillRoundedRect(0,0,scene.scale.width,scene.scale.height,22);const w=scene.scale.width;const p=live.current.players;const cols=w<520?2:Math.min(4,Math.max(2,p.length));const cell=(w-32)/cols;p.forEach((player,i)=>{const x=16+(i%cols)*cell,y=54+Math.floor(i/cols)*75;g.fillStyle(player.ready?0xa8dfbf:0xfff1d6,1).fillRoundedRect(x,y,cell-9,62,13);g.fillStyle(player.team==="artists"?0xe66b4e:0xf5c45e,1).fillCircle(x+25,y+31,15);});};scene.add.text(18,13,"PARTY ROSTER",{fontFamily:"Plus Jakarta Sans,sans-serif",fontSize:"10px",fontStyle:"bold",color:"#a8dfbf",letterSpacing:2});scene.add.text(scene.scale.width-18,13,live.current.roomCode+" · "+live.current.readyCount+"/"+live.current.capacity+" READY",{fontFamily:"Geist Mono,monospace",fontSize:"10px",color:"#f5c45e"}).setOrigin(1,0);live.current.players.forEach((p,i)=>{const cols=scene.scale.width<520?2:Math.min(4,Math.max(2,live.current.players.length)),cell=(scene.scale.width-32)/cols,x=16+(i%cols)*cell,y=54+Math.floor(i/cols)*75;scene.add.text(x+47,y+16,p.name.slice(0,18),{fontFamily:"Fredoka,sans-serif",fontSize:"13px",fontStyle:"bold",color:"#123d2d"});scene.add.text(x+47,y+36,(p.team==="artists"?"DRAWER":"GUESSER")+" · "+(p.ready?"READY":"GETTING READY"),{fontFamily:"Plus Jakarta Sans,sans-serif",fontSize:"8px",color:"#52685b"});});scene.scale.on("resize",draw);draw();}}
- const game=new P.Game({type:P.AUTO,parent,backgroundColor:"#123d2d",scale:{mode:P.Scale.RESIZE,autoCenter:P.Scale.CENTER_BOTH,width:900,height:Math.max(150,Math.ceil(players.length/4)*75+65)},scene:[LobbyScene],render:{antialias:true},banner:false});return()=>game.destroy(true);
- },[players,readyCount,capacity,roomCode]);
- return <div ref={host} className="min-h-[150px] w-full overflow-hidden rounded-3xl bg-[#123d2d] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" aria-label="Phaser-rendered live party roster"/>;
+
+type Props = {
+  players: Player[];
+  readyCount: number;
+  capacity: number;
+  roomCode: string;
+};
+
+export default function PhaserLobbyStage({
+  players,
+  readyCount,
+  capacity,
+  roomCode,
+}: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const live = useRef({ players, readyCount, capacity, roomCode });
+  live.current = { players, readyCount, capacity, roomCode };
+
+  useEffect(() => {
+    const parent = host.current;
+    if (!parent) return;
+
+    const calcHeight = (w: number, count: number) => {
+      const cols = w < 420 ? 1 : w < 720 ? 2 : Math.min(4, Math.max(2, count));
+      const rows = Math.max(1, Math.ceil(Math.max(1, count) / cols));
+      return 52 + rows * 68 + 14;
+    };
+
+    class LobbyScene extends Phaser.Scene {
+      private g?: Phaser.GameObjects.Graphics;
+      private items: Phaser.GameObjects.GameObject[] = [];
+
+      constructor() {
+        super({ key: "phaser-lobby-stage" });
+      }
+
+      create() {
+        this.cameras.main.setBackgroundColor("#012d1d");
+        this.g = this.add.graphics();
+        this.relayout();
+        this.scale.on("resize", () => this.relayout());
+      }
+
+      private relayout() {
+        if (!this.g) return;
+        this.items.forEach((obj) => obj.destroy());
+        this.items = [];
+        this.g.clear();
+
+        const w = Math.max(260, this.scale.width);
+        const { players: list, readyCount: ready, capacity: cap, roomCode: code } =
+          live.current;
+
+        const cols = w < 420 ? 1 : w < 720 ? 2 : Math.min(4, Math.max(2, list.length));
+        const rows = Math.max(1, Math.ceil(Math.max(1, list.length) / cols));
+        const h = 52 + rows * 68 + 14;
+
+        if (Math.abs(this.scale.height - h) > 2) {
+          this.scale.resize(w, h);
+        }
+
+        this.g.fillStyle(0x012d1d, 1).fillRoundedRect(0, 0, w, h, 20);
+
+        this.items.push(
+          this.add.text(16, 14, "LIVE PARTY ROSTER", {
+            fontFamily: "Plus Jakarta Sans, sans-serif",
+            fontSize: "10px",
+            fontStyle: "bold",
+            color: "#86AF99",
+          }),
+        );
+
+        this.items.push(
+          this.add
+            .text(w - 16, 14, `${code} · ${ready}/${cap} READY`, {
+              fontFamily: "Geist Mono, monospace",
+              fontSize: "10px",
+              fontStyle: "bold",
+              color: "#F4A261",
+            })
+            .setOrigin(1, 0),
+        );
+
+        const gap = 10;
+        const cellW = (w - 32 - gap * (cols - 1)) / cols;
+
+        list.forEach((player, i) => {
+          const col = i % cols;
+          const row = Math.floor(i / cols);
+          const x = 16 + col * (cellW + gap);
+          const y = 44 + row * 68;
+
+          this.g
+            ?.fillStyle(player.ready ? 0xd8f3dc : 0xfff1d6, 1)
+            .fillRoundedRect(x, y, cellW, 58, 14);
+          this.g
+            ?.fillStyle(player.team === "artists" ? 0xc23e2d : 0x006c48, 1)
+            .fillCircle(x + 24, y + 29, 14);
+
+          const initial = player.name.trim().charAt(0).toUpperCase() || "?";
+          this.items.push(
+            this.add
+              .text(x + 24, y + 29, initial, {
+                fontFamily: "Plus Jakarta Sans, sans-serif",
+                fontSize: "12px",
+                fontStyle: "bold",
+                color: "#FFFFFF",
+              })
+              .setOrigin(0.5),
+          );
+
+          const maxChars = Math.max(8, Math.floor((cellW - 58) / 7));
+          const displayName =
+            player.name.length > maxChars
+              ? `${player.name.slice(0, maxChars - 1)}…`
+              : player.name;
+
+          this.items.push(
+            this.add.text(x + 46, y + 14, displayName, {
+              fontFamily: "Rubik, Plus Jakarta Sans, sans-serif",
+              fontSize: "13px",
+              fontStyle: "bold",
+              color: "#012D1D",
+            }),
+          );
+
+          this.items.push(
+            this.add.text(
+              x + 46,
+              y + 33,
+              `${player.team === "artists" ? "DRAWER" : "GUESSER"} · ${player.ready ? "READY" : "WAITING"}`,
+              {
+                fontFamily: "Plus Jakarta Sans, sans-serif",
+                fontSize: "9px",
+                fontStyle: "bold",
+                color: player.ready ? "#006C48" : "#4F0E00",
+              },
+            ),
+          );
+        });
+      }
+    }
+
+    const initialW = parent.clientWidth || 720;
+    const game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent,
+      backgroundColor: "#012d1d",
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: initialW,
+        height: calcHeight(initialW, players.length),
+      },
+      scene: [LobbyScene],
+      render: { antialias: true, roundPixels: true },
+      banner: false,
+    });
+
+    return () => game.destroy(true);
+  }, [players, readyCount, capacity, roomCode]);
+
+  return (
+    <div
+      ref={host}
+      className="w-full overflow-hidden rounded-[20px] bg-[#012D1D] shadow-sm [&>canvas]:block [&>canvas]:w-full"
+      aria-label="Phaser-rendered live party roster"
+    />
+  );
 }

@@ -1,49 +1,169 @@
 import { useEffect, useRef } from "react";
+import Phaser from "phaser";
 
-type Text = { setOrigin(x: number, y?: number): Text };
-type Graphics = { fillStyle(color: number, alpha?: number): Graphics; fillRoundedRect(x: number, y: number, w: number, h: number, r: number): Graphics; fillCircle(x: number, y: number, r: number): Graphics; lineStyle(w: number, color: number, alpha?: number): Graphics; beginPath(): Graphics; moveTo(x: number,y: number): Graphics; lineTo(x:number,y:number): Graphics; strokePath(): Graphics };
-type Scene = { add: { graphics(): Graphics; text(x:number,y:number,text:string,style:object):Text }; scale:{width:number;height:number;on(event:string,cb:()=>void):void}; cameras:{main:{setBackgroundColor(color:string):void}} };
-type Game = { destroy(removeCanvas:boolean):void };
-type PhaserApi = { AUTO:number; Scale:{RESIZE:string;CENTER_BOTH:string}; Scene:new(config:{key:string})=>Scene; Game:new(config:object)=>Game };
+type BannerVariant =
+  | "create"
+  | "join"
+  | "lobby"
+  | "reveal"
+  | "gallery"
+  | "leaderboard"
+  | "profile";
 
-
-type Props = { variant:"create"|"join"|"lobby"|"reveal"|"gallery"|"leaderboard"|"profile"; title:string; subtitle:string; detail?:string; accent?:"gold"|"mint"|"coral" };
-const themes = {
- create:{emoji:"🎨",tag:"BUILD YOUR PARTY",color:0xf5c45e,words:["PICK A DECK","SET THE PACE","CHOOSE YOUR ROLE"]},
- join:{emoji:"🎟️",tag:"YOUR INVITATION AWAITS",color:0xa8dfbf,words:["ENTER CODE","PICK A ROLE","JOIN THE FUN"]},
- lobby:{emoji:"🎉",tag:"THE PARTY IS GATHERING",color:0xf5c45e,words:["MEET YOUR TEAM","GET READY","START THE ROUND"]},
- reveal:{emoji:"📖",tag:"THE BIG REVEAL",color:0xe66b4e,words:["DRAWN IN SECRET","GUESSED TOGETHER","REVEALED AT LAST"]},
- gallery:{emoji:"🖼️",tag:"YOUR WOODLAND SKETCHBOOK",color:0xa8dfbf,words:["FAVORITE MOMENTS","BEST GUESSES","SHARED LAUGHS"]},
- leaderboard:{emoji:"🏆",tag:"WOODLAND CUP",color:0xf5c45e,words:["DRAW","GUESS","TAKE THE CROWN"]},
- profile:{emoji:"🦊",tag:"YOUR STORY SO FAR",color:0xa8dfbf,words:["YOUR GAMES","YOUR BADGES","YOUR SKETCHBOOK"]},
+type Props = {
+  variant: BannerVariant;
+  title: string;
+  subtitle: string;
+  detail?: string;
+  accent?: "gold" | "mint" | "coral";
 };
 
-export default function PhaserSceneBanner({variant,title,subtitle,detail,accent}:Props){
- const host=useRef<HTMLDivElement>(null);
- useEffect(()=>{
-  const Phaser=window.Phaser as PhaserApi | undefined,parent=host.current;if(!Phaser||!parent)return;
-  const theme=themes[variant];
-  class BannerScene extends Phaser.Scene{
-   constructor(){super({key:"phaser-banner-"+variant});}
-   create(){
-    const scene=this as unknown as Scene;const g=scene.add.graphics();const w=scene.scale.width,h=scene.scale.height;
-    scene.cameras.main.setBackgroundColor("#123d2d");
-    g.fillStyle(0x123d2d,1).fillRoundedRect(0,0,w,h,24);
-    g.fillStyle(theme.color,0.13).fillCircle(w-36,18,Math.min(h*.9,105));
-    for(let i=0;i<18;i++){g.fillStyle([0xf5c45e,0xe66b4e,0xa8dfbf][i%3],.8).fillCircle((i*67+23)%(w-12)+6,(i*31+13)%(h-12)+6,i%4===0?3:1.5);}
-    const fs=w<520?23:31;
-    scene.add.text(24,18,theme.tag,{fontFamily:"Plus Jakarta Sans,sans-serif",fontSize:"9px",fontStyle:"bold",color:"#a8dfbf",letterSpacing:2});
-    scene.add.text(24,40,title,{fontFamily:"Fredoka,sans-serif",fontSize:fs+"px",fontStyle:"bold",color:"#fff8e9",wordWrap:{width:w-120}});
-    scene.add.text(24,Math.min(h-38,82),subtitle,{fontFamily:"Plus Jakarta Sans,sans-serif",fontSize:w<520?"10px":"12px",color:"#d8e8dc",wordWrap:{width:w-48}}).setOrigin(0,0);
-    if(detail)scene.add.text(24,h-22,detail,{fontFamily:"Geist Mono,monospace",fontSize:"9px",color:"#f5c45e"});
-    scene.add.text(w-62,h/2,theme.emoji,{fontSize:w<520?"38px":"52px"}).setOrigin(.5);
-    const colors=accent==="coral"?0xe66b4e:accent==="mint"?0xa8dfbf:theme.color;
-    const chipY=h-14;
-    theme.words.forEach((_,i)=>{const x=24+i*(w-55)/3;g.fillStyle(colors,.95).fillRoundedRect(x,chipY-10,Math.min(120,(w-55)/3-6),18,8);});
-   }
-  }
-  const game=new Phaser.Game({type:Phaser.AUTO,parent,backgroundColor:"#123d2d",scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH,width:900,height:150},scene:[BannerScene],render:{antialias:true,roundPixels:true},banner:false});
-  return()=>game.destroy(true);
- },[variant,title,subtitle,detail,accent]);
- return <div ref={host} className="h-[142px] w-full overflow-hidden rounded-3xl shadow-[0_5px_0_#061d16] sm:h-[156px] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" aria-label={title}/>;
+const THEMES: Record<
+  BannerVariant,
+  { emoji: string; tag: string; color: number }
+> = {
+  create: { emoji: "🎨", tag: "BUILD YOUR PARTY", color: 0xf4a261 },
+  join: { emoji: "🎟️", tag: "YOUR INVITATION AWAITS", color: 0x52b788 },
+  lobby: { emoji: "🎉", tag: "THE PARTY IS GATHERING", color: 0xf4a261 },
+  reveal: { emoji: "📖", tag: "THE BIG REVEAL", color: 0xc23e2d },
+  gallery: { emoji: "🖼️", tag: "YOUR WOODLAND SKETCHBOOK", color: 0x52b788 },
+  leaderboard: { emoji: "🏆", tag: "WOODLAND CUP", color: 0xf4a261 },
+  profile: { emoji: "🦊", tag: "YOUR STORY SO FAR", color: 0x52b788 },
+};
+
+export default function PhaserSceneBanner({
+  variant,
+  title,
+  subtitle,
+  detail,
+  accent,
+}: Props) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const parent = host.current;
+    if (!parent) return;
+
+    const theme = THEMES[variant];
+    const accentColor =
+      accent === "coral"
+        ? 0xc23e2d
+        : accent === "mint"
+          ? 0x52b788
+          : theme.color;
+
+    class BannerScene extends Phaser.Scene {
+      private bg?: Phaser.GameObjects.Graphics;
+      private items: Phaser.GameObjects.GameObject[] = [];
+
+      constructor() {
+        super({ key: `phaser-banner-${variant}` });
+      }
+
+      create() {
+        this.cameras.main.setBackgroundColor("#012d1d");
+        this.bg = this.add.graphics();
+        this.relayout();
+        this.scale.on("resize", () => this.relayout());
+      }
+
+      private relayout() {
+        if (!this.bg) return;
+        this.items.forEach((obj) => obj.destroy());
+        this.items = [];
+        this.bg.clear();
+
+        const w = Math.max(260, this.scale.width);
+        const h = Math.max(116, this.scale.height);
+        const compact = w < 520;
+        const padX = compact ? 16 : 24;
+
+        this.bg.fillStyle(0x012d1d, 1).fillRoundedRect(0, 0, w, h, 20);
+        this.bg
+          .fillStyle(accentColor, 0.14)
+          .fillCircle(w - (compact ? 26 : 44), h * 0.48, Math.min(h * 0.72, 90));
+
+        for (let i = 0; i < 14; i++) {
+          const cx = ((i * 73 + 19) % Math.max(20, w - 24)) + 12;
+          const cy = ((i * 37 + 11) % Math.max(20, h - 24)) + 12;
+          this.bg
+            .fillStyle([0xf4a261, 0xc23e2d, 0x52b788][i % 3], 0.55)
+            .fillCircle(cx, cy, i % 4 === 0 ? 2.5 : 1.5);
+        }
+
+        const textMaxW = w - padX * 2 - (compact ? 54 : 88);
+
+        this.items.push(
+          this.add.text(padX, compact ? 14 : 18, theme.tag, {
+            fontFamily: "Plus Jakarta Sans, sans-serif",
+            fontSize: compact ? "10px" : "11px",
+            fontStyle: "bold",
+            color: "#86AF99",
+          }),
+        );
+
+        const titleObj = this.add.text(padX, compact ? 32 : 38, title, {
+          fontFamily: "Rubik, Plus Jakarta Sans, sans-serif",
+          fontSize: compact ? "20px" : "28px",
+          fontStyle: "bold",
+          color: "#FFFFFF",
+          wordWrap: { width: textMaxW },
+        });
+        this.items.push(titleObj);
+
+        const subY = Math.min(h - (detail ? 42 : 28), (compact ? 34 : 42) + titleObj.height + 4);
+        this.items.push(
+          this.add.text(padX, subY, subtitle, {
+            fontFamily: "Plus Jakarta Sans, sans-serif",
+            fontSize: compact ? "11px" : "13px",
+            color: "#D8F3DC",
+            wordWrap: { width: textMaxW },
+          }),
+        );
+
+        if (detail) {
+          this.items.push(
+            this.add.text(padX, h - 22, detail, {
+              fontFamily: "Geist Mono, monospace",
+              fontSize: "10px",
+              color: "#F4A261",
+            }),
+          );
+        }
+
+        this.items.push(
+          this.add
+            .text(w - (compact ? 32 : 50), h / 2, theme.emoji, {
+              fontSize: compact ? "30px" : "44px",
+            })
+            .setOrigin(0.5),
+        );
+      }
+    }
+
+    const game = new Phaser.Game({
+      type: Phaser.AUTO,
+      parent,
+      backgroundColor: "#012d1d",
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: parent.clientWidth || 900,
+        height: parent.clientHeight || 132,
+      },
+      scene: [BannerScene],
+      render: { antialias: true, roundPixels: true },
+      banner: false,
+    });
+
+    return () => game.destroy(true);
+  }, [variant, title, subtitle, detail, accent]);
+
+  return (
+    <div
+      ref={host}
+      className="h-[126px] w-full overflow-hidden rounded-[22px] bg-[#012D1D] shadow-sm sm:h-[138px] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full"
+      aria-label={title}
+    />
+  );
 }
