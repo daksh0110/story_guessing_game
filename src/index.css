@@ -1,9 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rubik:wght@600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Rubik", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
   --color-paper: #fdf9f1;
   --color-ink: #012d1d;
@@ -50,14 +49,22 @@
   body,
   #root {
     min-height: 100%;
+    width: 100%;
   }
   html {
-    background: var(--sf-paper);
+    background: #092a20;
+    overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   body {
     margin: 0;
+    width: 100%;
+    overflow-x: clip;
     color: #1c1c17;
-    background: var(--sf-paper);
+    background: #092a20;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -66,6 +73,21 @@
   select,
   textarea {
     font: inherit;
+  }
+
+  /* Keep the page scrollable without flashing a browser scrollbar between game stages. */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  #root::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   button {
     -webkit-tap-highlight-color: transparent;
@@ -91,14 +113,10 @@
 }
 
 @keyframes sf-screen-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  /* Avoid a translated full-screen layer: it briefly expands scrollable overflow
+     during route changes and causes the browser scrollbar to flash. */
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes sf-item-enter {
   from {
@@ -148,7 +166,7 @@
   animation: sf-soft-pulse 1.5s ease-in-out infinite;
 }
 
-header {
+.app-header {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -176,4 +194,31 @@ button:disabled {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Game-first responsive presentation */
+@layer base {
+  html, body { overscroll-behavior-x: none; }
+  body { overscroll-behavior-y: contain; }
+  canvas { touch-action: none; }
+  button, [role="button"] { touch-action: manipulation; }
+  input, textarea, select { font-size: 16px; }
+}
+.game-world-panel {
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-world-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image: radial-gradient(rgba(23,61,44,.22) .65px, transparent .65px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(135deg, black, transparent 65%);
+}
+@media (max-width: 640px) {
+  .game-world-panel { min-height: calc(100svh - 142px); }
+  .game-world-panel > div { min-width: 0; }
 }

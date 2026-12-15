@@ -4,23 +4,31 @@ import SessionProvider from "@/context/SessionProvider";
 import AppLayout from "@/components/layout/AppLayout";
 import StatusCard from "@/components/layout/StatusCard";
 import Button from "@/components/ui/Button";
-import HomeScreen from "@/screens/HomeScreen";
+import PhaserPartyHome from "@/screens/PhaserPartyHome";
 import CreateLobbyScreen from "@/screens/CreateLobbyScreen";
+import JoinLobbyScreen from "@/screens/JoinLobbyScreen";
 import LobbyScreen from "@/screens/LobbyScreen";
 import GameScreen from "@/screens/GameScreen";
+import { LeaderboardScreen, PlayerProfileScreen, StoryGalleryScreen } from "@/screens/CommunityScreens";
 
 function RouteScreen({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
-      return <HomeScreen />;
+      return <PhaserPartyHome />;
     case "create":
       return <CreateLobbyScreen />;
     case "join":
-      return <CreateLobbyScreen initialCode={route.code} />;
+      return <JoinLobbyScreen initialCode={route.code} />;
     case "lobby":
       return <LobbyScreen code={route.code} />;
     case "game":
       return <GameScreen code={route.code} />;
+    case "leaderboard":
+      return <LeaderboardScreen />;
+    case "profile":
+      return <PlayerProfileScreen />;
+    case "gallery":
+      return <StoryGalleryScreen />;
     case "notFound":
       return (
         <StatusCard
@@ -39,7 +47,7 @@ export default function App() {
 
   return (
     <SessionProvider>
-      <AppLayout>
+      <AppLayout activeRoute={route.name}>
         <RouteScreen route={route} />
       </AppLayout>
     </SessionProvider>

@@ -6,6 +6,9 @@ export type Route =
   | { name: "join"; code: string }
   | { name: "lobby"; code: string }
   | { name: "game"; code: string }
+  | { name: "leaderboard" }
+  | { name: "profile" }
+  | { name: "gallery" }
   | { name: "notFound" };
 
 /** Parses `#/lobby/ABCD`-style hashes. Hash routing needs no server setup. */
@@ -23,6 +26,12 @@ export function parseRoute(hash: string): Route {
       return code ? { name: "lobby", code: code.toUpperCase() } : { name: "notFound" };
     case "game":
       return code ? { name: "game", code: code.toUpperCase() } : { name: "notFound" };
+    case "leaderboard":
+      return { name: "leaderboard" };
+    case "profile":
+      return { name: "profile" };
+    case "gallery":
+      return { name: "gallery" };
     default:
       return { name: "notFound" };
   }

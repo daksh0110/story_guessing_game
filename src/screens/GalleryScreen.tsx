@@ -7,10 +7,10 @@ import { useAppDispatch } from "@/store";
 import { clearSession } from "@/store/slices/gameSlice";
 import { getErrorMessage } from "@/utils/errors";
 import DrawingLightbox, { type LightboxDrawing } from "@/components/game/DrawingLightbox";
-import DrawingTile from "@/components/game/DrawingTile";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
+import PhaserRevealBoard from "@/components/game/PhaserRevealBoard";
 
 type GalleryScreenProps = {
   room: Room;
@@ -126,7 +126,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         (room.roundHistory && room.roundHistory.length > 0)) && (
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
           {(room.sentence || (room.guesses && room.guesses.length > 0)) && (
-            <section className="flex flex-col justify-between gap-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-5 shadow-sm lg:col-span-7">
+            <section className="flex flex-col justify-between gap-3 rounded-[28px] border-2 border-[#f5e8ce] bg-[#fff9eb] p-5 text-[#173d2c] shadow-[0_6px_0_#061d16] lg:col-span-7">
               <div className="flex items-start justify-between gap-4">
                 {room.sentence && (
                   <div className="min-w-0 flex-1">
@@ -262,7 +262,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         </div>
       )}
 
-      {/* Revealed Comic Panels + Chat */}
+      {/* Revealed Comic Panels (Phaser) + Chat */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         <section className="flex flex-col gap-2 lg:col-span-8">
           <div className="flex items-center justify-between">
@@ -272,27 +272,22 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
             <span className="text-xs text-[#414844]">Tap any frame to inspect</span>
           </div>
 
-          <div className="motion-stagger grid grid-cols-1 gap-4 md:grid-cols-2">
-            {artists.map((artist) => {
-              const strokes = room.drawings[artist.id];
-              const caption = room.scenes[artist.id];
-
-              return (
-                <DrawingTile
-                  key={artist.id}
-                  name={artist.name}
-                  strokes={strokes}
-                  caption={caption}
-                  placeholder="No drawing was submitted"
-                  onOpen={
-                    strokes
-                      ? () => setFocused({ name: artist.name, strokes, caption })
-                      : undefined
-                  }
-                />
-              );
-            })}
-          </div>
+          <PhaserRevealBoard
+            cards={artists.map((artist) => ({
+              name: artist.name,
+              caption: room.scenes[artist.id],
+              strokes: room.drawings[artist.id],
+            }))}
+            onOpenCard={(card) => {
+              if (card.strokes) {
+                setFocused({
+                  name: card.name,
+                  strokes: card.strokes,
+                  caption: card.caption,
+                });
+              }
+            }}
+          />
         </section>
 
         <aside className="lg:col-span-4 lg:sticky lg:top-20">
