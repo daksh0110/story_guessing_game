@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import type { Player } from "@/types/game";
+import { waitForUiFonts } from "@/utils/uiFonts";
 
 type Props = {
   players: Player[];
@@ -120,7 +121,7 @@ export default function PhaserLobbyStage({
 
           this.items.push(
             this.add.text(x + 46, y + 14, displayName, {
-              fontFamily: "Rubik, Plus Jakarta Sans, sans-serif",
+              fontFamily: "Fredoka, sans-serif",
               fontSize: "13px",
               fontStyle: "bold",
               color: "#012D1D",
@@ -145,22 +146,31 @@ export default function PhaserLobbyStage({
     }
 
     const initialW = parent.clientWidth || 720;
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent,
-      backgroundColor: "#012d1d",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: initialW,
-        height: calcHeight(initialW, players.length),
-      },
-      scene: [LobbyScene],
-      render: { antialias: true, roundPixels: true },
-      banner: false,
+    let disposed = false;
+    let game: Phaser.Game | undefined;
+
+    void waitForUiFonts().then(() => {
+      if (disposed || !parent.isConnected) return;
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent,
+        backgroundColor: "#012d1d",
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+          width: initialW,
+          height: calcHeight(initialW, players.length),
+        },
+        scene: [LobbyScene],
+        render: { antialias: true, roundPixels: true },
+        banner: false,
+      });
     });
 
-    return () => game.destroy(true);
+    return () => {
+      disposed = true;
+      game?.destroy(true);
+    };
   }, [players, readyCount, capacity, roomCode]);
 
   return (

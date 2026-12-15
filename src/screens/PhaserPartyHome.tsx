@@ -4,6 +4,7 @@ import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import { validateUsername } from "@/utils/validation";
 import { USERNAME_MAX_LENGTH } from "@/constants/game";
+import { waitForUiFonts } from "@/utils/uiFonts";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
@@ -114,22 +115,31 @@ function PhaserWoodlandStage() {
       }
     }
 
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent,
-      backgroundColor: "#012d1d",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: parent.clientWidth || 560,
-        height: parent.clientHeight || 220,
-      },
-      scene: [WoodlandStageScene],
-      render: { antialias: true, roundPixels: true },
-      banner: false,
+    let disposed = false;
+    let game: Phaser.Game | undefined;
+
+    void waitForUiFonts().then(() => {
+      if (disposed || !parent.isConnected) return;
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent,
+        backgroundColor: "#012d1d",
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+          width: parent.clientWidth || 560,
+          height: parent.clientHeight || 220,
+        },
+        scene: [WoodlandStageScene],
+        render: { antialias: true, roundPixels: true },
+        banner: false,
+      });
     });
 
-    return () => game.destroy(true);
+    return () => {
+      disposed = true;
+      game?.destroy(true);
+    };
   }, []);
 
   return (

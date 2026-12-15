@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 import type { Stroke, Tool } from "@/types/drawing";
+import { waitForUiFonts } from "@/utils/uiFonts";
 
 type Props = {
   readOnly?: boolean;
@@ -486,22 +487,31 @@ export default function PhaserDrawingStage({
       }
     }
 
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent,
-      backgroundColor: "#012d1d",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: parent.clientWidth || 640,
-        height: parent.clientHeight || 440,
-      },
-      scene: [SketchScene],
-      render: { antialias: true, roundPixels: true },
-      banner: false,
+    let disposed = false;
+    let game: Phaser.Game | undefined;
+
+    void waitForUiFonts().then(() => {
+      if (disposed || !parent.isConnected) return;
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent,
+        backgroundColor: "#012d1d",
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+          width: parent.clientWidth || 640,
+          height: parent.clientHeight || 440,
+        },
+        scene: [SketchScene],
+        render: { antialias: true, roundPixels: true },
+        banner: false,
+      });
     });
 
-    return () => game.destroy(true);
+    return () => {
+      disposed = true;
+      game?.destroy(true);
+    };
   }, []);
 
   return (

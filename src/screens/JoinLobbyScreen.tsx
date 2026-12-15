@@ -66,27 +66,8 @@ export default function JoinLobbyScreen({ initialCode = "" }: JoinLobbyScreenPro
   };
 
   return (
-    <main className="app-screen mx-auto w-full max-w-[1280px] px-4 pb-12 pt-4 sm:px-8 lg:px-16">
+    <div className="app-screen mx-auto w-full max-w-[1280px] px-4 pb-12 pt-4 sm:px-8 lg:px-16">
       <PhaserSceneBanner variant="join" title="Join a Party" subtitle="Grab your party ticket and jump into a story with friends." detail="ROOM CODE · ROLE · LET’S PLAY" />
-      <header className="mb-7 flex items-center justify-between gap-3 rounded-full border border-[#c1c8c2]/70 bg-white/90 px-3 py-2 shadow-[0_3px_0_rgba(1,45,29,.08)]">
-        <button type="button" onClick={() => navigateTo("/")} className="inline-flex items-center gap-2 rounded-full border-2 border-[#012d1d]/15 bg-white px-4 py-2.5 text-sm font-bold text-[#012d1d] shadow-[0_3px_0_rgba(1,45,29,.08)] transition hover:-translate-y-0.5">
-          <span className="material-symbols-outlined text-lg" aria-hidden="true">home</span>
-          Home
-        </button>
-        <div className="hidden rounded-full bg-[#012d1d] px-5 py-2.5 text-white shadow-[0_3px_0_#1b4332] sm:block">
-          <span className="material-symbols-outlined mr-2 align-middle text-lg" aria-hidden="true">key</span>
-          <span className="font-display text-lg">Join a Party</span>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#012d1d]/15 bg-white py-1 pl-1 pr-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#d8f3dc] font-display text-sm font-bold text-[#006c48]">{username.slice(0,1).toUpperCase()}</span>
-          <span className="max-w-[110px] truncate text-xs font-bold text-[#012d1d] sm:text-sm">{username}</span>
-        </div>
-      </header>
-
-      <div className="mb-5 sm:hidden">
-        <p className="text-[11px] font-extrabold uppercase tracking-[.18em] text-[#006c48]">Ready for the next round?</p>
-        <h1 className="font-display text-3xl font-bold text-[#012d1d]">Join a Party</h1>
-      </div>
 
       <div className="grid items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
         <section className="relative flex flex-col justify-center gap-7 overflow-hidden rounded-[28px] border-2 border-[#012d1d] bg-[#012d1d] p-6 text-white shadow-[0_8px_0_#1b4332] sm:p-8 lg:col-span-7 lg:p-9">
@@ -184,6 +165,6 @@ export default function JoinLobbyScreen({ initialCode = "" }: JoinLobbyScreenPro
           </button>
         </aside>
       </div>
-    </main>
+    </div>
   );
 }

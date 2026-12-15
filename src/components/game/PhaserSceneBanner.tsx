@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
+import { waitForUiFonts } from "@/utils/uiFonts";
 
 type BannerVariant =
   | "create"
@@ -103,7 +104,7 @@ export default function PhaserSceneBanner({
         );
 
         const titleObj = this.add.text(padX, compact ? 32 : 38, title, {
-          fontFamily: "Rubik, Plus Jakarta Sans, sans-serif",
+          fontFamily: "Fredoka, sans-serif",
           fontSize: compact ? "20px" : "28px",
           fontStyle: "bold",
           color: "#FFFFFF",
@@ -141,22 +142,31 @@ export default function PhaserSceneBanner({
       }
     }
 
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent,
-      backgroundColor: "#012d1d",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: parent.clientWidth || 900,
-        height: parent.clientHeight || 132,
-      },
-      scene: [BannerScene],
-      render: { antialias: true, roundPixels: true },
-      banner: false,
+    let disposed = false;
+    let game: Phaser.Game | undefined;
+
+    void waitForUiFonts().then(() => {
+      if (disposed || !parent.isConnected) return;
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent,
+        backgroundColor: "#012d1d",
+        scale: {
+          mode: Phaser.Scale.RESIZE,
+          autoCenter: Phaser.Scale.CENTER_BOTH,
+          width: parent.clientWidth || 900,
+          height: parent.clientHeight || 132,
+        },
+        scene: [BannerScene],
+        render: { antialias: true, roundPixels: true },
+        banner: false,
+      });
     });
 
-    return () => game.destroy(true);
+    return () => {
+      disposed = true;
+      game?.destroy(true);
+    };
   }, [variant, title, subtitle, detail, accent]);
 
   return (
