@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import {
+import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
   useCreateRoomMutation,
   useJoinRoomMutation,
 } from "@/services/api/roomApi";
@@ -132,6 +133,7 @@ export default function CreateLobbyScreen({
 
   return (
     <div className="app-screen mx-auto flex min-h-[100svh] max-w-[1440px] flex-col gap-6 bg-[#0b3024] px-4 py-8 text-white sm:px-8 lg:px-12">
+      <PhaserSceneBanner variant="create" title="Create Party Room" subtitle="Pick a story deck, set the pace, and choose your starting role." detail="YOUR STORY STARTS HERE" />
       <div className="flex flex-col gap-1">
         <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#006C48]">
           Set up your table
