@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import Phaser from "phaser";
 
-type Firefly = { dot: Phaser.GameObjects.Arc; glow: Phaser.GameObjects.Arc; baseY: number };
-
 export default function PhaserWorldBackdrop() {
   const host = useRef<HTMLDivElement>(null);
 
@@ -11,7 +9,6 @@ export default function PhaserWorldBackdrop() {
     if (!parent) return;
     class WoodlandWorld extends Phaser.Scene {
       private art?: Phaser.GameObjects.Graphics;
-      private fireflies: Firefly[] = [];
       constructor() { super({ key: "storyframes-woodland-world" }); }
       create() {
         this.cameras.main.setBackgroundColor("#08291f");
@@ -23,7 +20,6 @@ export default function PhaserWorldBackdrop() {
           const y = ((i * 79 + 31) % Math.max(260, this.scale.height));
           const glow = this.add.circle(x, y, 5 + (i % 3), 0xf4a261, 0.10);
           const dot = this.add.circle(x, y, 1.5 + (i % 2), i % 3 === 0 ? 0xf4a261 : 0xa8dfbf, 0.9);
-          this.fireflies.push({ dot, glow, baseY: y });
           this.tweens.add({ targets: [dot, glow], y: y - 12 - (i % 4) * 5, alpha: { from: 0.35, to: 1 }, duration: 1800 + i * 73, yoyo: true, repeat: -1, delay: i * 90, ease: "Sine.easeInOut" });
         }
       }
@@ -52,13 +48,12 @@ export default function PhaserWorldBackdrop() {
       }
     }
     let game: Phaser.Game | undefined;
-    let disposed = false;
     game = new Phaser.Game({
       type: Phaser.AUTO, parent, backgroundColor: "#08291f",
       scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: parent.clientWidth || 900, height: parent.clientHeight || 700 },
       scene: [WoodlandWorld], render: { antialias: true, roundPixels: true }, banner: false,
     });
-    return () => { disposed = true; if (game) game.destroy(true); };
+    return () => { if (game) game.destroy(true); };
   }, []);
 
   return <div ref={host} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" />;
