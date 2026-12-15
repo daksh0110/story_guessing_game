@@ -3,7 +3,6 @@ import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import {
-import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
   useCreateRoomMutation,
   useJoinRoomMutation,
 } from "@/services/api/roomApi";
