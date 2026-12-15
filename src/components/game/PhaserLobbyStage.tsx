@@ -18,6 +18,7 @@ export default function PhaserLobbyStage({
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef({ players, readyCount, capacity, roomCode });
+  const gameRef = useRef<Phaser.Game | null>(null);
   live.current = { players, readyCount, capacity, roomCode };
 
   useEffect(() => {
@@ -43,6 +44,7 @@ export default function PhaserLobbyStage({
         this.g = this.add.graphics();
         this.relayout();
         this.scale.on("resize", () => this.relayout());
+        this.events.on("refresh", this.relayout, this);
       }
 
       private relayout() {
@@ -165,12 +167,21 @@ export default function PhaserLobbyStage({
         render: { antialias: true, roundPixels: true },
         banner: false,
       });
+      gameRef.current = game;
     });
 
     return () => {
       disposed = true;
+      gameRef.current = null;
       game?.destroy(true);
     };
+  }, []);
+
+  useEffect(() => {
+    const game = gameRef.current;
+    if (game?.scene.isActive("phaser-lobby-stage")) {
+      game.scene.getScene("phaser-lobby-stage").events.emit("refresh");
+    }
   }, [players, readyCount, capacity, roomCode]);
 
   return (
