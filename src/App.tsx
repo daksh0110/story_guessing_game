@@ -4,7 +4,7 @@ import SessionProvider from "@/context/SessionProvider";
 import AppLayout from "@/components/layout/AppLayout";
 import StatusCard from "@/components/layout/StatusCard";
 import Button from "@/components/ui/Button";
-import HomeScreen from "@/screens/HomeScreen";
+import PhaserPartyHome from "@/screens/PhaserPartyHome";
 import CreateLobbyScreen from "@/screens/CreateLobbyScreen";
 import JoinLobbyScreen from "@/screens/JoinLobbyScreen";
 import LobbyScreen from "@/screens/LobbyScreen";
@@ -14,7 +14,7 @@ import { LeaderboardScreen, PlayerProfileScreen } from "@/screens/CommunityScree
 function RouteScreen({ route }: { route: Route }) {
   switch (route.name) {
     case "home":
-      return <HomeScreen />;
+      return <PhaserPartyHome />;
     case "create":
       return <CreateLobbyScreen />;
     case "join":
