@@ -114,14 +114,10 @@
 }
 
 @keyframes sf-screen-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  /* Avoid a translated full-screen layer: it briefly expands scrollable overflow
+     during route changes and causes the browser scrollbar to flash. */
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes sf-item-enter {
   from {
