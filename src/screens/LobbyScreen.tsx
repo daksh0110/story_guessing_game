@@ -4,7 +4,6 @@ import { useRoom } from "@/hooks/useRoom";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import {
-import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
   getCurrentPlayerId,
   setCurrentPlayerId,
   leaveRoom,
