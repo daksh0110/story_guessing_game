@@ -1,129 +1,72 @@
 import type { ReactNode } from "react";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo, type Route } from "@/hooks/useHashRoute";
+import PhaserWorldBackdrop from "@/components/game/PhaserWorldBackdrop";
 
-type AppLayoutProps = {
-  children: ReactNode;
-  activeRoute: Route["name"];
-};
+type AppLayoutProps = { children: ReactNode; activeRoute: Route["name"] };
 
-const NAV_ITEMS: {
-  label: string;
-  icon: string;
-  path: string;
-  routes: Route["name"][];
-}[] = [
+const NAV_ITEMS: { label: string; icon: string; path: string; routes: Route["name"][] }[] = [
   { label: "Play", icon: "sports_esports", path: "/", routes: ["home", "create", "join", "lobby", "game", "notFound"] },
-  { label: "Storybook", icon: "auto_stories", path: "/gallery", routes: ["gallery"] },
-  { label: "High Scores", icon: "leaderboard", path: "/leaderboard", routes: ["leaderboard"] },
-  { label: "Player Card", icon: "person", path: "/profile", routes: ["profile"] },
+  { label: "Stories", icon: "auto_stories", path: "/gallery", routes: ["gallery"] },
+  { label: "Scores", icon: "emoji_events", path: "/leaderboard", routes: ["leaderboard"] },
+  { label: "Player", icon: "face", path: "/profile", routes: ["profile"] },
 ];
 
 const ROUTE_LABELS: Record<Route["name"], string> = {
-  home: "MAIN MENU",
-  create: "CREATE PARTY",
-  join: "JOIN PARTY",
-  lobby: "WAITING ROOM",
-  game: "LIVE ROUND",
-  gallery: "STORYBOOK",
-  leaderboard: "HIGH SCORES",
-  profile: "PLAYER CARD",
-  notFound: "LOST IN THE WOODS",
+  home: "WOODLAND PARTY", create: "BUILD YOUR PARTY", join: "JOIN THE ADVENTURE",
+  lobby: "THE PARTY IS GATHERING", game: "LIVE STORY ROUND",
+  gallery: "STORYBOOK COLLECTION", leaderboard: "WOODLAND CUP",
+  profile: "PLAYER CAMP", notFound: "LOST IN THE WOODS",
 };
 
 export default function AppLayout({ children, activeRoute }: AppLayoutProps) {
   const { username } = useSession();
-  const initial = username.trim().charAt(0).toUpperCase() || "?";
+  const initial = username.trim().charAt(0).toUpperCase() || "✦";
 
   return (
-    <div className="relative flex min-h-[100svh] w-full flex-col overflow-x-clip bg-[#092A20] text-[#FFF8E9]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-30"
-        style={{
-          backgroundImage:
-            "radial-gradient(#8bc5a0 1px, transparent 1px), radial-gradient(circle at 50% 30%, rgba(244,162,97,.16), transparent 42%)",
-          backgroundSize: "24px 24px, 100% 100%",
-        }}
-      />
+    <div className="relative isolate flex min-h-[100svh] w-full flex-col overflow-x-clip bg-[#08291f] text-[#173d2c]">
+      <PhaserWorldBackdrop />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_38%,transparent_20%,rgba(2,19,14,.42)_100%)]" />
 
-      <header className="app-header sticky top-0 z-30 border-b border-[#52B788]/30 bg-[#092A20]/95">
-        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:px-6">
-          <button
-            type="button"
-            onClick={() => navigateTo("/")}
-            className="inline-flex items-center gap-2 text-[#FFF8E9]"
-            aria-label="StoryFrames home"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#F4A261] bg-[#1B4332] text-[#F4A261] shadow-[0_3px_0_#071E17]">
-              <span className="material-symbols-outlined text-2xl" aria-hidden="true">
-                sports_esports
-              </span>
-            </span>
-            <span className="flex flex-col items-start leading-none">
-              <span className="font-display text-lg font-bold tracking-wide sm:text-xl">
-                StoryFrames
-              </span>
-              <span className="mt-1 font-mono text-[9px] font-bold tracking-[0.18em] text-[#86AF99]">
-                PARTY GAME
-              </span>
-            </span>
-          </button>
+      <header className="relative z-20 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-3 pb-2 pt-[max(.65rem,env(safe-area-inset-top))] sm:px-6 sm:pt-4">
+        <button type="button" onClick={() => navigateTo("/")} aria-label="StoryFrames home" className="group inline-flex min-w-0 items-center gap-2.5 rounded-2xl border border-[#f4a261]/45 bg-[#0b3024]/90 px-3 py-2 text-left shadow-[0_4px_0_rgba(2,19,14,.55)] backdrop-blur-md transition hover:-translate-y-0.5 sm:px-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#f4a261] bg-[#f4a261] text-xl text-[#08291f] shadow-[inset_0_-3px_0_rgba(0,0,0,.12)]">🌿</span>
+          <span className="min-w-0 leading-none">
+            <span className="block truncate font-display text-lg font-bold tracking-wide text-[#fff8e9] sm:text-xl">StoryFrames</span>
+            <span className="mt-1 block font-mono text-[8px] font-bold tracking-[.2em] text-[#a8dfbf] sm:text-[9px]">A WOODLAND PARTY GAME</span>
+          </span>
+        </button>
 
-          <div className="hidden items-center gap-2 rounded-lg border border-[#52B788]/30 bg-[#1B4332] px-3 py-2 sm:flex">
-            <span className="h-2 w-2 rounded-full bg-[#52B788] shadow-[0_0_10px_#52B788]" />
-            <span className="font-mono text-[10px] font-bold tracking-[0.12em] text-[#D8F3DC]">
-              {ROUTE_LABELS[activeRoute]}
-            </span>
-          </div>
+        <div className="hidden items-center gap-2 rounded-full border border-[#a8dfbf]/25 bg-[#0b3024]/85 px-4 py-2 shadow-lg backdrop-blur-md sm:flex">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#a8dfbf] shadow-[0_0_12px_#a8dfbf]" />
+          <span className="font-mono text-[10px] font-bold tracking-[.14em] text-[#d8f3dc]">{ROUTE_LABELS[activeRoute]}</span>
+        </div>
 
-          <div className="ml-auto inline-flex max-w-[170px] items-center gap-2 rounded-xl border border-[#F4A261]/50 bg-[#1B4332] py-1 pl-1 pr-3 shadow-[0_3px_0_#071E17]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F4A261] bg-[#F4A261] font-display text-sm font-bold text-[#092A20]">
-              {initial}
-            </span>
-            <span className="truncate text-xs font-bold text-[#FFF8E9] sm:text-sm">
-              {username || "Player"}
-            </span>
-            <span
-              className="material-symbols-outlined text-base text-[#86AF99]"
-              aria-hidden="true"
-            >
-              expand_more
-            </span>
-          </div>
+        <div className="inline-flex max-w-[42vw] items-center gap-2 rounded-2xl border border-[#f4a261]/40 bg-[#0b3024]/90 py-1 pl-1 pr-2.5 shadow-[0_4px_0_rgba(2,19,14,.55)] backdrop-blur-md sm:max-w-[220px] sm:pr-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#f4a261] bg-[#f4a261] font-display text-sm font-bold text-[#08291f]">{initial}</span>
+          <span className="truncate text-xs font-bold text-[#fff8e9] sm:text-sm">{username || "Guest Player"}</span>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-1 flex-col px-2 py-3 sm:px-5 sm:py-5">
-        <div className="flex flex-1 flex-col rounded-[26px] border-[3px] border-[#F4A261]/70 bg-[#FDF9F1] p-2 text-[#1C1C17] shadow-[0_8px_0_#071E17,0_18px_50px_rgba(0,0,0,.32)] sm:rounded-[32px] sm:p-4">
-          <div className="flex-1 rounded-[20px] border border-[#C1C8C2]/50 bg-[#F7F3EB] px-3 py-4 sm:rounded-[25px] sm:px-6 sm:py-6 lg:px-8">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-2 pb-3 pt-1 sm:px-5 sm:pb-5 sm:pt-2">
+        <div className="game-world-panel relative flex min-h-[min(720px,calc(100svh-150px))] flex-1 flex-col overflow-hidden rounded-[26px] border-[3px] border-[#f4a261]/80 bg-[#fdf9f1] p-2 shadow-[0_9px_0_#4b321e,0_24px_70px_rgba(0,0,0,.38)] sm:rounded-[34px] sm:p-3 lg:p-4">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[19px] border border-[#d8c6a5] sm:inset-[10px] sm:rounded-[25px]" />
+          <div className="relative flex flex-1 flex-col overflow-x-clip rounded-[19px] bg-[radial-gradient(circle_at_12%_10%,rgba(244,162,97,.11),transparent_28%),radial-gradient(circle_at_92%_84%,rgba(82,183,136,.12),transparent_30%),#f7f3eb] px-2 py-3 sm:rounded-[25px] sm:px-4 sm:py-5 lg:px-6 lg:py-6">
+            <div aria-hidden="true" className="pointer-events-none absolute right-5 top-4 hidden select-none font-display text-2xl text-[#d9c7a6]/55 sm:block">✦</div>
+            <div aria-hidden="true" className="pointer-events-none absolute bottom-5 left-5 hidden select-none font-display text-xl text-[#d9c7a6]/55 sm:block">✿</div>
             {children}
           </div>
         </div>
       </main>
 
-      <nav
-        aria-label="Game modes"
-        className="sticky bottom-0 z-30 mt-auto border-t border-[#52B788]/30 bg-[#092A20]/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.24)]"
-      >
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-4 gap-1">
+      <nav aria-label="Game menu" className="relative z-30 mx-auto mb-[max(.55rem,env(safe-area-inset-bottom))] w-[calc(100%-1rem)] max-w-[620px] rounded-[22px] border border-[#a8dfbf]/25 bg-[#08291f]/95 p-1.5 shadow-[0_8px_30px_rgba(0,0,0,.38)] backdrop-blur-xl sm:mb-4 sm:p-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {NAV_ITEMS.map((item) => {
             const isCurrent = item.routes.includes(activeRoute);
             return (
-              <button
-                key={item.path}
-                type="button"
-                onClick={() => navigateTo(item.path)}
-                aria-current={isCurrent ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] font-bold transition-all sm:min-h-16 sm:text-xs ${
-                  isCurrent
-                    ? "border-[#F4A261] bg-[#F4A261] text-[#092A20] shadow-[0_3px_0_#8F4C24]"
-                    : "border-[#52B788]/25 bg-[#1B4332] text-[#D8F3DC] hover:border-[#52B788]/70 hover:bg-[#22543D]"
-                }`}
-              >
-                <span className="material-symbols-outlined text-xl" aria-hidden="true">
-                  {item.icon}
-                </span>
+              <button key={item.path} type="button" onClick={() => navigateTo(item.path)} aria-current={isCurrent ? "page" : undefined}
+                className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[16px] border px-1 py-1.5 text-[10px] font-extrabold transition-all active:translate-y-0.5 sm:min-h-[58px] sm:text-xs ${isCurrent ? "border-[#ffe0a0] bg-[#f4a261] text-[#08291f] shadow-[0_3px_0_#9b572c]" : "border-transparent bg-[#174734]/70 text-[#d8f3dc] hover:border-[#a8dfbf]/35 hover:bg-[#245b3d]" }`}>
+                <span className="material-symbols-outlined text-[21px]" aria-hidden="true">{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
