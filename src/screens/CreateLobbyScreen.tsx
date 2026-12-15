@@ -131,12 +131,12 @@ export default function CreateLobbyScreen({
   };
 
   return (
-    <div className="app-screen mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="app-screen mx-auto flex min-h-[100svh] max-w-[1440px] flex-col gap-6 bg-[#0b3024] px-4 py-8 text-white sm:px-8 lg:px-12">
       <div className="flex flex-col gap-1">
         <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#006C48]">
           Set up your table
         </span>
-        <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-[#012D1D] md:text-[40px] md:leading-[46px]">
+        <h1 className="font-display text-[28px] font-bold leading-[34px] tracking-[-0.02em] text-[#FFF8E9] md:text-[40px] md:leading-[46px]">
           Create or join a lobby
         </h1>
         <p className="text-base text-[#414844]">
@@ -145,12 +145,12 @@ export default function CreateLobbyScreen({
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        <article className="flex flex-col justify-between gap-6 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-6 shadow-sm md:p-8 lg:col-span-7">
+        <article className="flex flex-col justify-between gap-6 rounded-[30px] border-2 border-[#F5E8CE] bg-[#FFF9EB] p-6 shadow-[0_8px_0_#061d16] md:p-8 lg:col-span-7">
           <form onSubmit={handleCreate} className="flex h-full flex-col justify-between gap-6">
             <div className="flex flex-col gap-6">
               <header className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-display text-2xl font-semibold text-[#012D1D]">
+                  <h2 className="font-display text-2xl font-bold text-[#173D2C]">
                     Create a lobby
                   </h2>
                   <p className="text-sm text-[#414844]">
@@ -232,7 +232,7 @@ export default function CreateLobbyScreen({
           </form>
         </article>
 
-        <article className="flex flex-col justify-between gap-6 rounded-[28px] bg-[#012D1D] p-6 text-white shadow-md md:p-8 lg:col-span-5">
+        <article className="flex flex-col justify-between gap-6 rounded-[30px] border-2 border-[#52B788]/30 bg-[#164936] p-6 text-white shadow-[0_8px_0_#061d16] md:p-8 lg:col-span-5">
           <form onSubmit={handleJoin} className="flex h-full flex-col justify-between gap-6">
             <div className="flex flex-col gap-6">
               <header className="flex items-center justify-between gap-4">
