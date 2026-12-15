@@ -49,7 +49,7 @@ export default function HomeScreen() {
 
           <div className="mt-10 grid w-full max-w-xl grid-cols-3 gap-3">
             {AVATARS.slice(0,3).map((avatar, i) => (
-              <div key={avatar} className={`flex min-h-[116px] flex-col items-center justify-center rounded-[26px] border-2 border-white/10 ${i===1?"-translate-y-3 bg-[#f4a261]":"bg-[#164936]"} shadow-[0_6px_0_rgba(0,0,0,.18)`}>
+              <div key={avatar} className={`flex min-h-[116px] flex-col items-center justify-center rounded-[26px] border-2 border-white/10 ${i===1?"-translate-y-3 bg-[#f4a261]":"bg-[#164936]"} shadow-[0_6px_0_rgba(0,0,0,.18)]}>
                 <span className="text-4xl">{avatar}</span>
                 <span className={`mt-2 text-[10px] font-extrabold uppercase tracking-widest ${i===1?"text-[#4f260f]":"text-[#c6e3d0"}`}>{["The doodler","The wildcard","The detective"][i]}</span>
               </div>
