@@ -4,14 +4,15 @@ import { navigateTo } from "@/hooks/useHashRoute";
 
 type AppLayoutProps = {
   children: ReactNode;
+  hideHeader?: boolean;
 };
 
-export default function AppLayout({ children }: AppLayoutProps) {
+export default function AppLayout({ children, hideHeader = false }: AppLayoutProps) {
   const { username } = useSession();
 
   return (
     <div className="relative flex min-h-screen flex-col bg-[#FDF9F1] text-[#1C1C17]">
-      <header className="sticky top-0 z-30 w-full border-b border-[#C1C8C2]/60 bg-white/90">
+      {!hideHeader && <header className="sticky top-0 z-30 w-full border-b border-[#C1C8C2]/60 bg-white/90">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-2 md:px-6">
           <button
             type="button"
