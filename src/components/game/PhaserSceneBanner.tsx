@@ -5,7 +5,7 @@ type Graphics = { fillStyle(color: number, alpha?: number): Graphics; fillRounde
 type Scene = { add: { graphics(): Graphics; text(x:number,y:number,text:string,style:object):Text }; scale:{width:number;height:number;on(event:string,cb:()=>void):void}; cameras:{main:{setBackgroundColor(color:string):void}} };
 type Game = { destroy(removeCanvas:boolean):void };
 type PhaserApi = { AUTO:number; Scale:{RESIZE:string;CENTER_BOTH:string}; Scene:new(config:{key:string})=>Scene; Game:new(config:object)=>Game };
-declare global { interface Window { Phaser?: PhaserApi } }
+
 
 type Props = { variant:"create"|"join"|"lobby"|"reveal"|"gallery"|"leaderboard"|"profile"; title:string; subtitle:string; detail?:string; accent?:"gold"|"mint"|"coral" };
 const themes = {
@@ -21,7 +21,7 @@ const themes = {
 export default function PhaserSceneBanner({variant,title,subtitle,detail,accent}:Props){
  const host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  const Phaser=window.Phaser,parent=host.current;if(!Phaser||!parent)return;
+  const Phaser=window.Phaser as PhaserApi | undefined,parent=host.current;if(!Phaser||!parent)return;
   const theme=themes[variant];
   class BannerScene extends Phaser.Scene{
    constructor(){super({key:"phaser-banner-"+variant});}
@@ -39,7 +39,7 @@ export default function PhaserSceneBanner({variant,title,subtitle,detail,accent}
     scene.add.text(w-62,h/2,theme.emoji,{fontSize:w<520?"38px":"52px"}).setOrigin(.5);
     const colors=accent==="coral"?0xe66b4e:accent==="mint"?0xa8dfbf:theme.color;
     const chipY=h-14;
-    theme.words.forEach((word,i)=>{const x=24+i*(w-55)/3;g.fillStyle(colors,.95).fillRoundedRect(x,chipY-10,Math.min(120,(w-55)/3-6),18,8);});
+    theme.words.forEach((_,i)=>{const x=24+i*(w-55)/3;g.fillStyle(colors,.95).fillRoundedRect(x,chipY-10,Math.min(120,(w-55)/3-6),18,8);});
    }
   }
   const game=new Phaser.Game({type:Phaser.AUTO,parent,backgroundColor:"#123d2d",scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH,width:900,height:150},scene:[BannerScene],render:{antialias:true,roundPixels:true},banner:false});
