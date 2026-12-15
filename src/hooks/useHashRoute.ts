@@ -8,6 +8,7 @@ export type Route =
   | { name: "game"; code: string }
   | { name: "leaderboard" }
   | { name: "profile" }
+  | { name: "gallery" }
   | { name: "notFound" };
 
 /** Parses `#/lobby/ABCD`-style hashes. Hash routing needs no server setup. */
@@ -29,6 +30,8 @@ export function parseRoute(hash: string): Route {
       return { name: "leaderboard" };
     case "profile":
       return { name: "profile" };
+    case "gallery":
+      return { name: "gallery" };
     default:
       return { name: "notFound" };
   }
