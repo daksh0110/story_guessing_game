@@ -81,7 +81,18 @@ export default function PhaserPartyHome() {
         scene.add.text(center + 4, mascotY + 5, "🐸", { fontSize: "39px" }).setOrigin(0.5);
         scene.add.text(center + 82, mascotY - 7, "🐱", { fontSize: "42px" }).setOrigin(0.5);
 
-        scene.add.text(center, mascotY + 58, "YOUR PARTY NAME", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "10px", fontStyle: "bold", color: "#c7d8cc", letterSpacing: 2 }).setOrigin(0.5);\n        graphics.fillStyle(PALETTE.deep, 0.75).fillRoundedRect(center - Math.min(155, width / 2 - 28), mascotY + 70, Math.min(310, width - 56), 40, 12);\n        let currentName = username;\n        const nameField = scene.add.text(center, mascotY + 90, currentName || "Type your name, then press Enter", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "13px", color: currentName ? "#fff8e9" : "#a8dfbf", align: "center" }).setOrigin(0.5);\n        scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {\n          if (event.key === "Enter") { setUsername(currentName.trim()); return; }\n          if (event.key === "Backspace") currentName = currentName.slice(0, -1);\n          else if (event.key.length === 1 && currentName.length < 18) currentName += event.key;\n          nameField.setText(currentName || "Type your name, then press Enter").setColor(currentName ? "#fff8e9" : "#a8dfbf");\n        });\n\n        const buttonY = Math.min(height - 105, mascotY + 125);
+        scene.add.text(center, mascotY + 58, "YOUR PARTY NAME", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "10px", fontStyle: "bold", color: "#c7d8cc", letterSpacing: 2 }).setOrigin(0.5);
+        graphics.fillStyle(PALETTE.deep, 0.75).fillRoundedRect(center - Math.min(155, width / 2 - 28), mascotY + 70, Math.min(310, width - 56), 40, 12);
+        let currentName = username;
+        const nameField = scene.add.text(center, mascotY + 90, currentName || "Type your name, then press Enter", { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "13px", color: currentName ? "#fff8e9" : "#a8dfbf", align: "center" }).setOrigin(0.5);
+        scene.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
+          if (event.key === "Enter") { setUsername(currentName.trim()); return; }
+          if (event.key === "Backspace") currentName = currentName.slice(0, -1);
+          else if (event.key.length === 1 && currentName.length < 18) currentName += event.key;
+          nameField.setText(currentName || "Type your name, then press Enter").setColor(currentName ? "#fff8e9" : "#a8dfbf");
+        });
+
+        const buttonY = Math.min(height - 105, mascotY + 125);
         const buttonWidth = Math.min(310, width - 70);
         const makeButton = (label: string, y: number, color: number, action: () => void) => {
           const x = center - buttonWidth / 2;
