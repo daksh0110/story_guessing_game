@@ -50,14 +50,22 @@
   body,
   #root {
     min-height: 100%;
+    width: 100%;
   }
   html {
-    background: var(--sf-paper);
+    background: #0b3024;
+    overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   body {
     margin: 0;
+    width: 100%;
+    overflow-x: clip;
     color: #1c1c17;
-    background: var(--sf-paper);
+    background: #0b3024;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -66,6 +74,21 @@
   select,
   textarea {
     font: inherit;
+  }
+
+  /* Keep the page scrollable without flashing a browser scrollbar between game stages. */
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  #root::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   button {
     -webkit-tap-highlight-color: transparent;
