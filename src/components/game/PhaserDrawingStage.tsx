@@ -2,42 +2,24 @@ import { useEffect, useRef } from "react";
 import type { Stroke, Tool } from "@/types/drawing";
 
 type Graphics = {
-  clear(): Graphics;
-  fillStyle(color: number, alpha?: number): Graphics;
+  clear(): Graphics; fillStyle(color: number, alpha?: number): Graphics;
   fillRoundedRect(x: number, y: number, width: number, height: number, radius: number): Graphics;
   lineStyle(width: number, color: number, alpha?: number): Graphics;
-  beginPath(): Graphics;
-  moveTo(x: number, y: number): Graphics;
-  lineTo(x: number, y: number): Graphics;
-  strokePath(): Graphics;
-  fillCircle(x: number, y: number, radius: number): Graphics;
+  beginPath(): Graphics; moveTo(x: number, y: number): Graphics; lineTo(x: number, y: number): Graphics;
+  strokePath(): Graphics; fillCircle(x: number, y: number, radius: number): Graphics;
 };
-type Text = {
-  setOrigin(x: number, y?: number): Text;
-  setInteractive(config?: object): Text;
-  on(event: string, callback: () => void): Text;
-  setColor(color: string): Text;
-};
-type Pointer = { x: number; y: number; isDown: boolean; leftButtonDown(): boolean };
+type Text = { setOrigin(x: number, y?: number): Text; setInteractive(config?: object): Text; on(event: string, callback: () => void): Text; setColor(color: string): Text };
+type Pointer = { x: number; y: number; isDown: boolean };
 type Scene = {
   add: { graphics(): Graphics; text(x: number, y: number, text: string, style: object): Text };
-  input: { on(event: string, callback: (pointer: Pointer) => void): void; keyboard?: { on(event: string, callback: (event: KeyboardEvent) => void): void } };
+  input: { on(event: string, callback: (pointer: Pointer) => void): void };
   scale: { width: number; height: number; on(event: string, callback: () => void): void };
-  cameras: { main: { setBackgroundColor(color: string): void } };
 };
 type Game = { destroy(removeCanvas: boolean): void };
 type PhaserApi = { AUTO: number; Scale: { RESIZE: string; CENTER_BOTH: string }; Scene: new (config: { key: string }) => Scene; Game: new (config: object) => Game };
 declare global { interface Window { Phaser?: PhaserApi } }
 
-type Props = {
-  readOnly?: boolean;
-  onChange?: (strokes: Stroke[]) => void;
-  onStrokeComplete?: (stroke: Stroke) => void;
-  onUndo?: (stroke: Stroke) => void;
-  onRedo?: (stroke: Stroke) => void;
-  onClear?: () => void;
-};
-
+type Props = { readOnly?: boolean; onChange?: (strokes: Stroke[]) => void; onStrokeComplete?: (stroke: Stroke) => void; onUndo?: (stroke: Stroke) => void; onRedo?: (stroke: Stroke) => void; onClear?: () => void };
 const COLORS = [0x183b2c, 0xe66b4e, 0x2875c7, 0xf0b83f];
 const COLOR_HEX = ["#183b2c", "#e66b4e", "#2875c7", "#f0b83f"];
 
@@ -50,93 +32,80 @@ export default function PhaserDrawingStage({ readOnly = false, onChange, onStrok
     const Phaser = window.Phaser;
     const parent = mount.current;
     if (!Phaser || !parent) return;
-
     class SketchScene extends Phaser.Scene {
       constructor() { super({ key: "phaser-sketchpad" }); }
       create() {
         const scene = this as unknown as Scene;
-        const graphics = scene.add.graphics();
+        const board = scene.add.graphics();
+        const toolbar = scene.add.graphics();
         const strokes: Stroke[] = [];
         const redo: Stroke[] = [];
         let active: Stroke | null = null;
         let tool: Tool = "pen";
-        let color = "#183b2c";
-        let brush = 5;
+        let color = COLOR_HEX[0];
         let selectedColor = 0;
-        const toolbarHeight = 72;
-        const getCanvas = () => ({ x: 14, y: toolbarHeight + 10, w: scene.scale.width - 28, h: scene.scale.height - toolbarHeight - 24 });
-        const paintStroke = (stroke: Stroke) => {
-          const area = getCanvas();
-          if (!stroke.points.length) return;
-          const tint = stroke.tool === "eraser" ? 0xffffff : Number.parseInt(stroke.color.replace("#", ""), 16);
-          const width = Math.max(1.5, stroke.size * area.w);
-          graphics.lineStyle(width, tint, 1);
-          if (stroke.points.length === 1) {
-            const [x, y] = stroke.points[0];
-            graphics.fillStyle(tint, 1).fillCircle(area.x + x * area.w, area.y + y * area.w, width / 2);
-            return;
-          }
-          graphics.beginPath();
-          stroke.points.forEach(([x, y], index) => {
-            const px = area.x + x * area.w;
-            const py = area.y + y * area.w;
-            if (index === 0) graphics.moveTo(px, py); else graphics.lineTo(px, py);
-          });
-          graphics.strokePath();
-        };
-        const draw = () => {
-          graphics.clear();
-          const area = getCanvas();
-          graphics.fillStyle(0xffffff, 1).fillRoundedRect(area.x, area.y, area.w, area.h, 18);
-          strokes.forEach(paintStroke);
-          if (active) paintStroke(active);
-          graphics.fillStyle(0x123d2d, 1).fillRoundedRect(12, 8, scene.scale.width - 24, 54, 16);
-          const label = (text: string, x: number, callback: () => void, activeItem = false) => {
-            scene.add.text(x, 35, text, { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "12px", fontStyle: "bold", color: activeItem ? "#f5c45e" : "#fff8e9" }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", callback);
+        const getArea = () => ({ x: 14, y: 76, w: scene.scale.width - 28, h: scene.scale.height - 90 });
+        const redraw = () => {
+          board.clear();
+          const a = getArea();
+          board.fillStyle(0xffffff, 1).fillRoundedRect(a.x, a.y, a.w, a.h, 18);
+          const paint = (stroke: Stroke) => {
+            if (!stroke.points.length) return;
+            const tint = stroke.tool === "eraser" ? 0xffffff : Number.parseInt(stroke.color.slice(1), 16);
+            const lineWidth = Math.max(1.5, stroke.size * a.w);
+            board.lineStyle(lineWidth, tint, 1);
+            if (stroke.points.length === 1) {
+              const [x, y] = stroke.points[0];
+              board.fillStyle(tint, 1).fillCircle(a.x + x * a.w, a.y + y * a.w, lineWidth / 2);
+              return;
+            }
+            board.beginPath();
+            stroke.points.forEach(([x, y], i) => {
+              const px = a.x + x * a.w, py = a.y + y * a.w;
+              if (i === 0) board.moveTo(px, py); else board.lineTo(px, py);
+            });
+            board.strokePath();
           };
-          label("✎ PEN", 60, () => { tool = "pen"; draw(); }, tool === "pen");
-          label("⌫ ERASE", 135, () => { tool = "eraser"; draw(); }, tool === "eraser");
-          COLORS.forEach((tint, index) => {
-            graphics.fillStyle(tint, 1).fillCircle(210 + index * 30, 35, selectedColor === index ? 12 : 9);
-            scene.add.text(210 + index * 30, 35, " ", { fontSize: "1px" }).setOrigin(0.5).setInteractive({ hitArea: undefined }).on("pointerdown", () => { selectedColor = index; color = COLOR_HEX[index]; tool = "pen"; draw(); });
+          strokes.forEach(paint);
+          if (active) paint(active);
+        };
+        const drawToolbar = () => {
+          toolbar.clear();
+          toolbar.fillStyle(0x123d2d, 1).fillRoundedRect(12, 8, scene.scale.width - 24, 58, 16);
+          COLORS.forEach((tint, i) => {
+            toolbar.fillStyle(tint, 1).fillCircle(216 + i * 31, 37, selectedColor === i ? 12 : 9);
           });
-          label("UNDO", scene.scale.width - 160, () => { const stroke = strokes.pop(); if (stroke) { redo.push(stroke); callbacks.current.onChange?.([...strokes]); callbacks.current.onUndo?.(stroke); draw(); } });
-          label("REDO", scene.scale.width - 95, () => { const stroke = redo.pop(); if (stroke) { strokes.push(stroke); callbacks.current.onChange?.([...strokes]); callbacks.current.onRedo?.(stroke); draw(); } });
-          label("CLEAR", scene.scale.width - 38, () => { strokes.length = 0; redo.length = 0; callbacks.current.onChange?.([]); callbacks.current.onClear?.(); draw(); });
         };
-        const point = (pointer: Pointer) => {
-          const area = getCanvas();
-          return [Math.max(0, Math.min(1, (pointer.x - area.x) / area.w)), Math.max(0, Math.min(1, (pointer.y - area.y) / area.w)), 0.5] as [number, number, number];
+        const label = (text: string, x: number, action: () => void, colorText = "#fff8e9") =>
+          scene.add.text(x, 37, text, { fontFamily: "Plus Jakarta Sans, sans-serif", fontSize: "12px", fontStyle: "bold", color: colorText }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", action);
+        label("✎ PEN", 62, () => { tool = "pen"; });
+        label("⌫ ERASE", 143, () => { tool = "eraser"; });
+        COLORS.forEach((_, i) => scene.add.text(216 + i * 31, 37, " ", { fontSize: "16px" }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on("pointerdown", () => { selectedColor = i; color = COLOR_HEX[i]; tool = "pen"; drawToolbar(); }));
+        label("UNDO", scene.scale.width - 164, () => { const item = strokes.pop(); if (item) { redo.push(item); callbacks.current.onChange?.([...strokes]); callbacks.current.onUndo?.(item); redraw(); } });
+        label("REDO", scene.scale.width - 98, () => { const item = redo.pop(); if (item) { strokes.push(item); callbacks.current.onChange?.([...strokes]); callbacks.current.onRedo?.(item); redraw(); } });
+        label("CLEAR", scene.scale.width - 38, () => { strokes.length = 0; redo.length = 0; callbacks.current.onChange?.([]); callbacks.current.onClear?.(); redraw(); });
+        const toPoint = (pointer: Pointer): [number, number, number] => {
+          const a = getArea();
+          return [Math.max(0, Math.min(1, (pointer.x - a.x) / a.w)), Math.max(0, Math.min(1, (pointer.y - a.y) / a.w)), 0.5];
         };
-        scene.input.on("pointerdown", (pointer) => {
-          if (callbacks.current.readOnly) return;
-          const area = getCanvas();
-          if (pointer.y < area.y || pointer.y > area.y + area.h || pointer.x < area.x || pointer.x > area.x + area.w) return;
-          active = { id: `stroke-${Date.now()}-${Math.random().toString(36).slice(2)}`, points: [point(pointer)], color: tool === "eraser" ? "#ffffff" : color, size: brush / 1000, tool };
-          redo.length = 0;
-          draw();
+        scene.input.on("pointerdown", pointer => {
+          const a = getArea();
+          if (callbacks.current.readOnly || pointer.y < a.y || pointer.y > a.y + a.h || pointer.x < a.x || pointer.x > a.x + a.w) return;
+          active = { id: `stroke-${Date.now()}-${Math.random().toString(36).slice(2)}`, points: [toPoint(pointer)], color, size: 0.005, tool };
+          redo.length = 0; redraw();
         });
-        scene.input.on("pointermove", (pointer) => {
-          if (!active || !pointer.isDown) return;
-          active.points.push(point(pointer));
-          draw();
-        });
+        scene.input.on("pointermove", pointer => { if (active && pointer.isDown) { active.points.push(toPoint(pointer)); redraw(); } });
         scene.input.on("pointerup", () => {
           if (!active) return;
-          const finished = active;
-          strokes.push(finished);
-          active = null;
-          callbacks.current.onStrokeComplete?.(finished);
-          callbacks.current.onChange?.([...strokes]);
-          draw();
+          const finished = active; strokes.push(finished); active = null;
+          callbacks.current.onStrokeComplete?.(finished); callbacks.current.onChange?.([...strokes]); redraw();
         });
-        scene.scale.on("resize", draw);
-        draw();
+        scene.scale.on("resize", () => { drawToolbar(); redraw(); });
+        drawToolbar(); redraw();
       }
     }
     const game = new Phaser.Game({ type: Phaser.AUTO, parent, backgroundColor: "#f7f3eb", scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: 920, height: 600 }, scene: [SketchScene], render: { antialias: true, roundPixels: true }, banner: false });
     return () => game.destroy(true);
   }, []);
-
-  return <div ref={mount} className="h-[min(68vh,620px)] min-h-[360px] w-full overflow-hidden rounded-2xl bg-[#f7f3eb] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" role="img" aria-label="Interactive Phaser drawing board. Use the pen, eraser, colors, undo, redo and clear controls." />;
+  return <div ref={mount} className="h-[min(68vh,620px)] min-h-[360px] w-full overflow-hidden rounded-2xl bg-[#f7f3eb] [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full" role="img" aria-label="Interactive Phaser drawing board with pen, eraser, colors, undo, redo and clear." />;
 }
