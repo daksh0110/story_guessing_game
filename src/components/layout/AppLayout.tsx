@@ -49,9 +49,9 @@ export default function AppLayout({ children, hideHeader = false }: AppLayoutPro
             </div>
           )}
         </div>
-      </header>
+      </header>}
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-3 md:px-6 md:py-4">
+      <main className={hideHeader ? "w-full flex-1" : "mx-auto w-full max-w-7xl flex-1 px-4 py-3 md:px-6 md:py-4"}>
         {children}
       </main>
     </div>
