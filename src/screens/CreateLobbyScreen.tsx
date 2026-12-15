@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 import { useSession } from "@/hooks/useSession";
 import { navigateTo } from "@/hooks/useHashRoute";
 import {
