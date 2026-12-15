@@ -40,7 +40,7 @@ export default function App() {
 
   return (
     <SessionProvider>
-      <AppLayout>
+      <AppLayout hideHeader={route.name === "join"}>
         <RouteScreen route={route} />
       </AppLayout>
     </SessionProvider>
