@@ -13,6 +13,7 @@ import type { Team } from "@/types/game";
 import Button from "@/components/ui/Button";
 import StatusCard from "@/components/layout/StatusCard";
 import clsx from "clsx";
+import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 
 type JoinLobbyScreenProps = { initialCode?: string };
 
@@ -66,6 +67,7 @@ export default function JoinLobbyScreen({ initialCode = "" }: JoinLobbyScreenPro
 
   return (
     <main className="app-screen mx-auto w-full max-w-[1280px] px-4 pb-12 pt-4 sm:px-8 lg:px-16">
+      <PhaserSceneBanner variant="join" title="Join a Party" subtitle="Grab your party ticket and jump into a story with friends." detail="ROOM CODE · ROLE · LET’S PLAY" />
       <header className="mb-7 flex items-center justify-between gap-3 rounded-full border border-[#c1c8c2]/70 bg-white/90 px-3 py-2 shadow-[0_3px_0_rgba(1,45,29,.08)]">
         <button type="button" onClick={() => navigateTo("/")} className="inline-flex items-center gap-2 rounded-full border-2 border-[#012d1d]/15 bg-white px-4 py-2.5 text-sm font-bold text-[#012d1d] shadow-[0_3px_0_rgba(1,45,29,.08)] transition hover:-translate-y-0.5">
           <span className="material-symbols-outlined text-lg" aria-hidden="true">home</span>
