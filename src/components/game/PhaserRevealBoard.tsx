@@ -7,12 +7,12 @@ type Text = { setOrigin(x:number,y?:number):Text };
 type Scene = { add:{graphics():Graphics;text(x:number,y:number,text:string,style:object):Text}; scale:{width:number;height:number;on(event:string,cb:()=>void):void} };
 type Game = {destroy(removeCanvas:boolean):void};
 type PhaserApi = {AUTO:number;Scale:{RESIZE:string;CENTER_BOTH:string};Scene:new(config:{key:string})=>Scene;Game:new(config:object)=>Game};
-declare global {interface Window{Phaser?:PhaserApi}}
+
 export default function PhaserRevealBoard({cards}:{cards:Card[]}){
  const mount=useRef<HTMLDivElement>(null);
  const data=useRef(cards);data.current=cards;
  useEffect(()=>{
-  const Phaser=window.Phaser,parent=mount.current;if(!Phaser||!parent)return;
+  const Phaser=window.Phaser as PhaserApi | undefined,parent=mount.current;if(!Phaser||!parent)return;
   class RevealScene extends Phaser.Scene{
    constructor(){super({key:"phaser-reveal-board"});}
    create(){
