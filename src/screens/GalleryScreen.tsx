@@ -43,7 +43,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
   };
 
   return (
-    <div className="app-screen flex flex-col gap-4">
+    <div className="app-screen flex min-h-[100svh] flex-col gap-4 bg-[#0b3024] px-4 py-5 text-white sm:px-7 lg:px-10">
       {/* Compact Forest Green Reveal Banner */}
       <section className="flex flex-col justify-between gap-4 rounded-[28px] bg-[#012D1D] px-6 py-5 text-white shadow-sm md:flex-row md:items-center">
         <div className="flex flex-col gap-1">
@@ -126,7 +126,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
         (room.roundHistory && room.roundHistory.length > 0)) && (
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
           {(room.sentence || (room.guesses && room.guesses.length > 0)) && (
-            <section className="flex flex-col justify-between gap-3 rounded-[28px] border border-[#C1C8C2]/60 bg-white p-5 shadow-sm lg:col-span-7">
+            <section className="flex flex-col justify-between gap-3 rounded-[28px] border-2 border-[#f5e8ce] bg-[#fff9eb] p-5 text-[#173d2c] shadow-[0_6px_0_#061d16] lg:col-span-7">
               <div className="flex items-start justify-between gap-4">
                 {room.sentence && (
                   <div className="min-w-0 flex-1">
