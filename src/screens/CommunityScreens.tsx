@@ -1,4 +1,5 @@
 import { navigateTo } from "@/hooks/useHashRoute";
+import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 
 const shell = "mx-auto min-h-[100svh] w-full max-w-6xl px-4 py-6 text-[#173d2c] sm:px-8";
 const players = [
@@ -9,6 +10,7 @@ const players = [
 
 export function LeaderboardScreen() {
   return <div className={shell}>
+    <PhaserSceneBanner variant="leaderboard" title="Hall of Storytellers" subtitle="Celebrate the drawers and guessers making the woodland legends." detail="SEASON 04 · WOODLAND CUP" />
     <header className="mb-8 flex items-center justify-between gap-3">
       <button onClick={() => navigateTo("/")} className="font-display text-xl font-bold text-[#0b3024]">✦ StoryFrames</button>
       <nav className="flex gap-2 text-sm font-bold"><button onClick={() => navigateTo("/") } className="rounded-full px-4 py-2 hover:bg-white/60">Play</button><span className="rounded-full bg-[#0b3024] px-4 py-2 text-white">Leaderboard</span><button onClick={() => navigateTo("/profile")} className="rounded-full px-4 py-2 hover:bg-white/60">Profile</button></nav>
@@ -22,6 +24,7 @@ export function LeaderboardScreen() {
 export function PlayerProfileScreen() {
   const stats = [["Games played","46","28 as Drawer · 18 as Guesser"],["Stories solved","39","85% team solve rate"],["Avg accuracy","94%","Top 3% this season"],["Best streak","7","Consecutive round wins"]];
   return <div className={shell}>
+    <PhaserSceneBanner variant="profile" title="Your Story So Far" subtitle="Your games, your badges, your sketchbook memories." detail="PLAYER PROFILE · WOODLAND STUDIO" />
     <header className="mb-8 flex items-center justify-between"><button onClick={() => navigateTo("/")} className="font-display text-xl font-bold">✦ StoryFrames</button><nav className="flex gap-2 text-sm font-bold"><button onClick={() => navigateTo("/") } className="rounded-full px-4 py-2 hover:bg-white/60">Play</button><button onClick={() => navigateTo("/leaderboard")} className="rounded-full px-4 py-2 hover:bg-white/60">Leaderboard</button><span className="rounded-full bg-[#0b3024] px-4 py-2 text-white">Profile</span></nav></header>
     <section className="flex flex-col items-center gap-6 rounded-3xl border-2 border-[#0b3024] bg-[#0b3024] p-7 text-center text-white shadow-[0_7px_0_#012d1d] sm:flex-row sm:text-left"><div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full border-4 border-[#ffd166] bg-[#d8f3dc] text-6xl">🦊</div><div className="flex-1"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#ffd166]">Woodland Studio · Member since 2025</p><h1 className="mt-2 font-display text-4xl font-bold">ForestFox</h1><p className="mt-1 text-[#b9d4c4]">Master Sketcher · @forestfox</p><p className="mt-2 text-sm text-[#b9d4c4]">Favorite pack: Comedy</p></div><button className="rounded-xl border-2 border-[#ffd166] bg-[#ffd166] px-5 py-3 font-bold text-[#173d2c]">Edit profile</button></section>
     <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{stats.map(s=><article key={s[0]} className="rounded-2xl border border-[#c1c8c2] bg-[#fffaf0] p-5"><p className="text-xs font-bold uppercase tracking-wider text-[#64776b]">{s[0]}</p><p className="mt-2 font-display text-4xl font-bold">{s[1]}</p><p className="mt-1 text-xs text-[#64776b]">{s[2]}</p></article>)}</section>
