@@ -11,6 +11,7 @@ import DrawingTile from "@/components/game/DrawingTile";
 import SyncRoomButton from "@/components/game/SyncRoomButton";
 import LobbySettingsModal from "@/components/game/LobbySettingsModal";
 import RoomChat from "@/components/game/RoomChat";
+import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 
 type GalleryScreenProps = {
   room: Room;
@@ -44,6 +45,7 @@ export default function GalleryScreen({ room }: GalleryScreenProps) {
 
   return (
     <div className="app-screen flex min-h-[100svh] flex-col gap-4 bg-[#0b3024] px-4 py-5 text-white sm:px-7 lg:px-10">
+      <PhaserSceneBanner variant="reveal" title="The comic is in!" subtitle="The secret scenes are revealed. See how close the team got to the original story." detail="ROUND COMPLETE · STORY REVEALED" />
       {/* Compact Forest Green Reveal Banner */}
       <section className="flex flex-col justify-between gap-4 rounded-[28px] bg-[#012D1D] px-6 py-5 text-white shadow-sm md:flex-row md:items-center">
         <div className="flex flex-col gap-1">
