@@ -195,3 +195,30 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Game-first responsive presentation */
+@layer base {
+  html, body { overscroll-behavior-x: none; }
+  body { overscroll-behavior-y: contain; }
+  canvas { touch-action: none; }
+  button, [role="button"] { touch-action: manipulation; }
+  input, textarea, select { font-size: 16px; }
+}
+.game-world-panel {
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-world-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image: radial-gradient(rgba(23,61,44,.22) .65px, transparent .65px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(135deg, black, transparent 65%);
+}
+@media (max-width: 640px) {
+  .game-world-panel { min-height: calc(100svh - 142px); }
+  .game-world-panel > div { min-width: 0; }
+}
