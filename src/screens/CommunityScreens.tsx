@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { navigateTo } from "@/hooks/useHashRoute";
 import PhaserSceneBanner from "@/components/game/PhaserSceneBanner";
 
