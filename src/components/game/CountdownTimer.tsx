@@ -16,14 +16,16 @@ export default function CountdownTimer({ seconds }: CountdownTimerProps) {
       role="timer"
       aria-label={`${seconds} seconds left`}
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-base font-semibold tabular-nums text-white shadow-sm",
-        urgent ? "motion-urgent bg-[#C23E2D]" : "bg-[#012D1D]",
+        "inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-1 font-mono text-[16px] font-normal tabular-nums sm:px-4 sm:py-1.5 sm:text-[18px]",
+        urgent
+          ? "motion-urgent border-on-coral-container bg-coral text-on-coral"
+          : "border-light-primary bg-light-primary-container text-light-on-primary shadow-[0_3px_0_0_#002717]",
       )}
     >
       <span
         className={clsx(
-          "material-symbols-outlined text-lg",
-          urgent ? "text-white" : "text-[#52B788]",
+          "material-symbols-outlined text-[18px]",
+          urgent ? "text-on-coral" : "text-accent",
         )}
         aria-hidden="true"
       >
