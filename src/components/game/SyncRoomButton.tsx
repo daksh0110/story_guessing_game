@@ -1,16 +1,18 @@
 import { useState } from "react";
 import clsx from "clsx";
+import { motion } from "framer-motion";
 import { syncRoomNow } from "@/services/roomService";
 
 type SyncRoomButtonProps = {
   code: string;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary" | "ghost" | "cabinet";
   className?: string;
   compact?: boolean;
 };
 
 export default function SyncRoomButton({
   code,
+  variant = "ghost",
   className,
   compact = false,
 }: SyncRoomButtonProps) {
@@ -34,22 +36,28 @@ export default function SyncRoomButton({
   };
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={handleSync}
       disabled={syncing}
+      whileHover={syncing ? undefined : { y: -1 }}
+      whileTap={syncing ? undefined : { y: 2 }}
+      transition={{ duration: 0.1 }}
       title="Sync players and room state with server"
       className={clsx(
-        "inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C1C8C2]/70 bg-[#F7F3EB] font-semibold text-[#1C1C17] transition-colors hover:bg-[#F1EDE6] disabled:cursor-not-allowed disabled:opacity-50",
-        compact ? "px-3 py-1.5 text-xs" : "px-3.5 py-2 text-xs",
+        "inline-flex items-center justify-center gap-1.5 rounded-[12px] border-2 font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        variant === "cabinet"
+          ? "border-light-on-primary-container/30 bg-light-secondary/60 text-light-on-primary shadow-[0_3px_0_0_#002717] hover:bg-light-secondary"
+          : "border-warm-brown-light bg-light-surface-container-low text-light-on-surface shadow-[0_2px_0_0_#D6C5B3] hover:bg-light-surface-container",
+        compact ? "px-3 py-1.5 text-[13px]" : "px-3.5 py-2 text-[13px]",
         className,
       )}
     >
       <span
         className={clsx(
-          "material-symbols-outlined text-base",
-          syncing && "animate-spin text-[#006C48]",
-          justSynced && "text-[#006C48]",
+          "material-symbols-outlined text-[17px]",
+          syncing && "animate-spin text-success",
+          justSynced && "text-success",
         )}
         aria-hidden="true"
       >
@@ -58,6 +66,6 @@ export default function SyncRoomButton({
       <span className={clsx(compact && "hidden sm:inline")}>
         {syncing ? "Syncing…" : justSynced ? "Synced" : compact ? "Sync" : "Sync room"}
       </span>
-    </button>
+    </motion.button>
   );
 }

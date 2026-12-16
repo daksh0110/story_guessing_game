@@ -7,17 +7,34 @@ type ScenePromptCardProps = {
 };
 
 export default function ScenePromptCard({ prompt, action }: ScenePromptCardProps) {
+  const isArtist = Boolean(prompt);
+
   return (
-    <section className="flex flex-col justify-between gap-3 rounded-[16px] border border-[#F4A261] bg-[#FFF1D6] px-5 py-3.5 sm:flex-row sm:items-center">
+    <section className="flex flex-col justify-between gap-2.5 rounded-[22px] border-2 border-warm-brown bg-accent-container px-4 py-3 shadow-[0_4px_0_0_#D6C5B3] sm:flex-row sm:items-center sm:px-6 sm:py-3.5">
       <div className="flex flex-col gap-0.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#4F0E00]">
-          {prompt ? "Your secret scene" : "Guessers"}
+        <span className="text-[11px] font-bold uppercase tracking-[0.8px] text-on-accent-container">
+          {isArtist ? "Your secret scene" : "Guessers"}
         </span>
-        <h1 className="font-display text-xl font-semibold leading-snug text-[#1C1C17] sm:text-2xl">
+        <h1 className="font-headline text-[22px] leading-snug text-light-primary sm:text-[26px] sm:leading-[32px]">
           {prompt ?? "Watch the comic take shape, then rebuild the whole story."}
         </h1>
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+
+      <div className="flex shrink-0 items-center gap-2">
+        {action ?? (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-warm-brown-light bg-light-surface-bright px-3 py-1 text-[11px] font-bold text-light-primary">
+            <span
+              className={`material-symbols-outlined text-[15px] ${
+                isArtist ? "text-coral" : "text-light-secondary"
+              }`}
+              aria-hidden="true"
+            >
+              {isArtist ? "visibility_off" : "search"}
+            </span>
+            <span>{isArtist ? "Hidden from Guessers" : "Detective Desk"}</span>
+          </span>
+        )}
+      </div>
     </section>
   );
 }

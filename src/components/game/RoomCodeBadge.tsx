@@ -1,4 +1,6 @@
 import { useState } from "react";
+import Card from "@/components/ui/Card";
+import Button from "@/components/ui/Button";
 
 type RoomCodeBadgeProps = {
   code: string;
@@ -13,52 +15,54 @@ export default function RoomCodeBadge({ code }: RoomCodeBadgeProps) {
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
+      window.setTimeout(() => setCopied(false), 1800);
     } catch {
       // Clipboard access is blocked on some non-secure (LAN) origins. The code is still on screen.
     }
   };
 
   return (
-    <article className="flex flex-col gap-3 rounded-[22px] bg-[#012D1D] p-4 text-white shadow-sm sm:p-5">
+    <Card variant="cabinet" className="flex flex-col gap-4">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold leading-tight text-white">
+          <h2 className="font-headline text-[24px] leading-tight text-light-on-primary sm:text-[26px]">
             Invite friends
           </h2>
-          <p className="mt-0.5 text-xs text-[#86AF99]">
+          <p className="mt-0.5 text-[13px] font-medium text-light-on-primary-container">
             Share this with friends so they can join.
           </p>
         </div>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-[#52B788]">
-          <span className="material-symbols-outlined text-lg" aria-hidden="true">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-light-on-primary-container/25 bg-light-secondary/40 text-accent">
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
             key
           </span>
-        </div>
+        </span>
       </header>
 
       <div className="flex flex-col gap-1">
-        <span className="text-[11px] font-semibold text-white/80">
+        <span className="text-[11px] font-bold uppercase tracking-[0.5px] text-light-on-primary-container">
           Room code
         </span>
         <div
           aria-label={`Room code ${code.split("").join(" ")}`}
-          className="w-full rounded-2xl border-2 border-[#52B788]/50 bg-white px-3 py-2.5 text-center font-mono text-2xl font-bold uppercase tracking-[0.28em] text-[#012D1D]"
+          className="w-full rounded-[14px] border-2 border-warm-brown-light bg-light-surface-bright px-4 py-3 text-center font-mono text-[28px] leading-8 tracking-[4px] tabular-nums text-light-primary shadow-[inset_0_3px_6px_rgba(29,28,21,0.1)]"
         >
           {code}
         </div>
       </div>
 
-      <button
-        type="button"
+      <Button
+        variant="mint"
+        block
+        size="md"
         onClick={copyInviteLink}
-        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#D8F3DC] px-4 py-2 text-xs font-semibold text-[#012D1D] transition-colors hover:bg-[#92F7C3]"
+        className="py-2.5 text-[13px]"
       >
-        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
           {copied ? "check" : "content_copy"}
         </span>
         <span>{copied ? "Invite link copied!" : "Copy invite link"}</span>
-      </button>
-    </article>
+      </Button>
+    </Card>
   );
 }

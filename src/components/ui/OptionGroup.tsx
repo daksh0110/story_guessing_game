@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { motion } from "framer-motion";
 import { useId } from "react";
 
 type OptionGroupProps<T extends string | number> = {
@@ -9,9 +10,10 @@ type OptionGroupProps<T extends string | number> = {
   formatOption?: (option: T) => string;
   disabled?: boolean;
   labelClassName?: string;
+  darkSurface?: boolean;
 };
 
-/** Pill-style single choice, for settings such as difficulty and team. */
+/** Pill-style tactile arcade single choice, for settings such as difficulty and team. */
 export default function OptionGroup<T extends string | number>({
   label,
   options,
@@ -19,6 +21,8 @@ export default function OptionGroup<T extends string | number>({
   onChange,
   formatOption = (option: T) => String(option),
   disabled = false,
+  labelClassName,
+  darkSurface = false,
 }: OptionGroupProps<T>) {
   const labelId = useId();
 
@@ -27,34 +31,38 @@ export default function OptionGroup<T extends string | number>({
       <p
         id={labelId}
         className={clsx(
-          "text-xs font-semibold tracking-[0.02em] text-[#1C1C17]",
+          "text-[13px] font-bold tracking-[0.3px]",
+          darkSurface ? "text-light-on-primary" : "text-light-on-surface",
+          labelClassName,
         )}
       >
         {label}
       </p>
 
-      <div className={clsx("flex", "flex-wrap", "gap-2")}>
+      <div className="flex flex-wrap gap-2">
         {options.map((option) => {
           const active = option === value;
 
           return (
-            <button
+            <motion.button
               key={String(option)}
               type="button"
               role="radio"
               aria-checked={active}
               disabled={disabled}
+              whileTap={disabled ? undefined : { y: 2 }}
+              transition={{ duration: 0.08 }}
               onClick={() => onChange(option)}
               className={clsx(
-                "rounded-full border px-4 py-2 text-xs font-semibold tracking-[0.02em] transition duration-150",
+                "rounded-full border-2 px-4 py-2 text-[13px] font-bold tracking-[0.2px] transition-colors duration-100",
                 active
-                  ? "border-ink bg-ink text-white shadow-sm"
-                  : "border-outline-variant bg-surface-low text-[#1C1C17] hover:bg-[#F1EDE6]",
+                  ? "border-light-primary bg-light-primary-container text-light-on-primary shadow-[0_3px_0_0_#002717]"
+                  : "border-warm-brown-light bg-light-surface-container-low text-light-on-surface shadow-[0_2px_0_0_#D6C5B3] hover:bg-light-surface-container",
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
               {formatOption(option)}
-            </button>
+            </motion.button>
           );
         })}
       </div>

@@ -1,6 +1,6 @@
-import { useState, type FormEvent, useEffect } from "react";
+import { useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import clsx from "clsx";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Category, Difficulty, Player, RoomSettings } from "@/types/game";
 import {
   CATEGORIES,
@@ -11,10 +11,8 @@ import {
 import { updateRoomSettings } from "@/services/roomService";
 import { getErrorMessage } from "@/utils/errors";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import OptionGroup from "@/components/ui/OptionGroup";
-import Icon from "@/components/ui/Icon";
-import settingsIcon from "@/assets/svgs/icon-settings.svg";
+import { ARCADE_EASE } from "@/constants/motion";
 
 type LobbySettingsModalProps = {
   isOpen: boolean;
@@ -36,17 +34,20 @@ export default function LobbySettingsModal({
   const [category, setCategory] = useState<Category>(settings.category);
   const [difficulty, setDifficulty] = useState<Difficulty>(settings.difficulty);
   const [maxPlayers, setMaxPlayers] = useState<number>(settings.maxPlayers);
+  const [prevSettings, setPrevSettings] = useState<RoomSettings>(settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Keep local state in sync if settings update from external changes
-  useEffect(() => {
+  if (
+    prevSettings.category !== settings.category ||
+    prevSettings.difficulty !== settings.difficulty ||
+    prevSettings.maxPlayers !== settings.maxPlayers
+  ) {
+    setPrevSettings(settings);
     setCategory(settings.category);
     setDifficulty(settings.difficulty);
     setMaxPlayers(settings.maxPlayers);
-  }, [settings]);
-
-  if (!isOpen) return null;
+  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -72,187 +73,138 @@ export default function LobbySettingsModal({
   const isHostAndReady = isHost && playerData?.ready;
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="settings-modal-title"
-      className={clsx(
-        "fixed",
-        "inset-0",
-        "z-50",
-        "flex",
-        "items-center",
-        "justify-center",
-        "bg-ink/50",
-        "backdrop-blur-sm",
-        "p-4",
-      )}
-    >
-      <div
-        className={clsx(
-          "w-full",
-          "max-w-lg",
-          "animate-in",
-          "fade-in",
-          "zoom-in-95",
-          "duration-150",
-        )}
-      >
-        <Card className={clsx("space-y-6", "border-0", "shadow-2xl")}>
-          <div
-            className={clsx("flex", "items-start", "justify-between", "gap-4")}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="settings-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-end justify-center bg-light-primary/60 p-2 backdrop-blur-xs sm:items-center sm:p-4"
+        >
+          <motion.section
+            key="settings-dialog"
+            onClick={(event) => event.stopPropagation()}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.24, ease: ARCADE_EASE }}
+            className="flex w-full max-w-lg flex-col gap-5 rounded-[24px] border-2 border-warm-brown bg-light-surface-container-lowest p-4 text-light-on-surface shadow-[0_8px_0_0_#7A5438,0_24px_48px_-12px_rgba(29,28,21,0.4)] sm:p-6"
           >
-            <div className={clsx("flex", "items-center", "gap-3")}>
-              <span
-                className={clsx(
-                  "flex",
-                  "h-10",
-                  "w-10",
-                  "shrink-0",
-                  "items-center",
-                  "justify-center",
-                  "rounded-xl",
-                  "bg-sun/40",
-                  "text-ink",
-                )}
-              >
-                <Icon
-                  src={settingsIcon}
-                  alt=""
-                  className={clsx("h-5", "w-5")}
-                />
-              </span>
-              <div>
-                <h2
-                  id="settings-modal-title"
-                  className={clsx(
-                    "font-display",
-                    "text-xl",
-                    "font-bold",
-                    "sm:text-2xl",
-                  )}
-                >
-                  Lobby settings
-                </h2>
-                <p className={clsx("text-sm", "text-muted")}>
-                  {isHost
-                    ? "Update settings anytime before or between games."
-                    : "Current room settings (Host only can edit)."}
-                </p>
+            <header className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border-2 border-coral/30 bg-coral-container text-on-coral-container">
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    settings
+                  </span>
+                </span>
+                <div>
+                  <h2
+                    id="settings-modal-title"
+                    className="font-headline text-[24px] leading-tight text-light-primary sm:text-[26px]"
+                  >
+                    Lobby settings
+                  </h2>
+                  <p className="text-[13px] font-medium text-light-on-surface-variant">
+                    {isHost
+                      ? "Update settings anytime before or between games."
+                      : "Current room settings (Host only can edit)."}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close modal"
-              className={clsx(
-                "rounded-lg",
-                "p-1.5",
-                "text-muted",
-                "hover:bg-paper",
-                "hover:text-ink",
-                "focus-visible:outline-2",
-                "focus-visible:outline-teal",
-              )}
-            >
-              ✕
-            </button>
-          </div>
-
-          {!isHost && (
-            <p
-              className={clsx(
-                "rounded-xl",
-                "bg-paper",
-                "px-3",
-                "py-2",
-                "text-xs",
-                "font-medium",
-                "text-muted",
-              )}
-            >
-              Only the lobby host can change these settings.
-            </p>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label
-                htmlFor="modal-category"
-                className={clsx("block", "text-sm", "font-semibold")}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close dialog"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border-2 border-warm-brown-light bg-light-surface-container-low text-light-on-surface shadow-[0_2px_0_0_#D6C5B3] transition-colors hover:bg-light-surface-container active:translate-y-0.5"
               >
-                Story category
-              </label>
-              <select
-                id="modal-category"
-                value={category}
-                disabled={!isHost || saving}
-                onChange={(event) =>
-                  setCategory(event.target.value as Category)
-                }
-                className={clsx(
-                  "w-full rounded-2xl border border-ink/10 bg-white px-4 py-3.5 text-base font-semibold transition",
-                  "focus-visible:outline-3 focus-visible:outline-teal disabled:cursor-not-allowed disabled:bg-paper",
-                )}
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  close
+                </span>
+              </button>
+            </header>
 
-            <OptionGroup
-              label="Drawing difficulty"
-              options={DIFFICULTIES}
-              value={difficulty}
-              disabled={!isHost || saving}
-              formatOption={(d) => `${d} (${DRAW_SECONDS_BY_DIFFICULTY[d]}s)`}
-              onChange={(d) => setDifficulty(d)}
-            />
-
-            <OptionGroup
-              label="Max players"
-              options={MAX_PLAYER_OPTIONS}
-              value={maxPlayers}
-              disabled={!isHost || saving}
-              formatOption={(num) => `${num} players`}
-              onChange={(num) => setMaxPlayers(num)}
-            />
-
-            {error && (
-              <p
-                role="alert"
-                className={clsx("text-sm", "font-medium", "text-coral-dark")}
-              >
-                {error}
+            {!isHost && (
+              <p className="rounded-[14px] border border-warm-brown-light bg-light-surface-container-low px-3.5 py-2 text-[13px] font-medium text-light-on-surface-variant">
+                Only the lobby host can change these settings.
               </p>
             )}
 
-            <div
-              className={clsx(
-                "flex",
-                "items-center",
-                "justify-end",
-                "gap-3",
-                "pt-2",
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="text-[13px] font-bold tracking-[0.3px] text-light-on-surface">
+                  Story category
+                </span>
+                <select
+                  id="modal-category"
+                  value={category}
+                  disabled={!isHost || saving}
+                  onChange={(event) => setCategory(event.target.value as Category)}
+                  className="w-full rounded-[14px] border-2 border-warm-brown-light bg-light-surface-container-low px-4 py-3 text-base font-medium text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-secondary-container disabled:cursor-not-allowed disabled:opacity-65"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <OptionGroup
+                label="Drawing difficulty"
+                options={DIFFICULTIES}
+                value={difficulty}
+                disabled={!isHost || saving}
+                formatOption={(d) => `${d} (${DRAW_SECONDS_BY_DIFFICULTY[d]}s)`}
+                onChange={(d) => setDifficulty(d)}
+              />
+
+              <OptionGroup
+                label="Max players"
+                options={MAX_PLAYER_OPTIONS}
+                value={maxPlayers}
+                disabled={!isHost || saving}
+                formatOption={(num) => `${num} players`}
+                onChange={(num) => setMaxPlayers(num)}
+              />
+
+              {error && (
+                <p role="alert" className="text-[13px] font-bold text-error">
+                  {error}
+                </p>
               )}
-            >
-              <Button variant="ghost" onClick={onClose} disabled={saving}>
-                {isHost ? "Cancel" : "Close"}
-              </Button>
-              {isHost && (
-                <Button type="submit" disabled={isHostAndReady || saving}>
-                  {saving ? "Saving…" : "Save settings"}
+
+              <footer className="grid grid-cols-3 gap-2.5 border-t-2 border-light-surface-container pt-4 sm:flex sm:items-center sm:justify-end">
+                <Button
+                  variant="ghost"
+                  onClick={onClose}
+                  disabled={saving}
+                  className="col-span-1 py-2.5 sm:w-auto"
+                >
+                  {isHost ? "Cancel" : "Close"}
                 </Button>
-              )}
-            </div>
-          </form>
-        </Card>
-      </div>
-    </div>,
+                {isHost && (
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={isHostAndReady || saving}
+                    className="col-span-2 py-2.5 sm:w-auto"
+                  >
+                    {saving ? "Saving…" : "Save settings"}
+                  </Button>
+                )}
+              </footer>
+            </form>
+          </motion.section>
+        </motion.div>
+      )}
+    </AnimatePresence>,
     document.body,
   );
 }

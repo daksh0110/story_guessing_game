@@ -6,6 +6,7 @@ type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   hint?: string;
   error?: string | null;
   labelClassName?: string;
+  darkSurface?: boolean;
 };
 
 export default function TextField({
@@ -15,6 +16,7 @@ export default function TextField({
   id,
   className,
   labelClassName,
+  darkSurface = false,
   ...inputProps
 }: TextFieldProps) {
   const generatedId = useId();
@@ -24,7 +26,11 @@ export default function TextField({
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className={clsx("block text-xs font-semibold tracking-[0.02em]", labelClassName)}
+        className={clsx(
+          "block text-[13px] font-bold tracking-[0.3px]",
+          darkSurface ? "text-light-on-primary" : "text-light-on-surface",
+          labelClassName,
+        )}
       >
         {label}
       </label>
@@ -33,19 +39,32 @@ export default function TextField({
         id={inputId}
         aria-invalid={Boolean(error)}
         className={clsx(
-          "w-full rounded-2xl border bg-white px-4 py-3 text-base text-[#1C1C17] outline-none transition placeholder:text-[#717973] focus:border-[#52B788] focus:ring-2 focus:ring-[#52B788]/40",
-          error ? "border-[#C23E2D]" : "border-[#C1C8C2]",
+          "w-full rounded-[14px] border-2 bg-light-surface-bright px-4 py-3 text-base font-medium text-light-on-surface shadow-[inset_0_2px_4px_rgba(29,28,21,0.08)] outline-none transition placeholder:text-light-outline focus:border-accent focus:ring-2 focus:ring-accent/40",
+          error ? "border-error" : "border-warm-brown-light",
           className,
         )}
         {...inputProps}
       />
 
       {error ? (
-        <p role="alert" className="text-xs font-semibold text-[#FFDAD6] sm:text-sm">
+        <p
+          role="alert"
+          className={clsx(
+            "text-xs font-bold sm:text-sm",
+            darkSurface ? "text-error-container" : "text-error",
+          )}
+        >
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-[#414844]">{hint}</p>
+        <p
+          className={clsx(
+            "text-xs",
+            darkSurface ? "text-light-on-primary-container" : "text-light-on-surface-variant",
+          )}
+        >
+          {hint}
+        </p>
       ) : null}
     </div>
   );

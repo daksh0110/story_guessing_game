@@ -1,23 +1,73 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rubik:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Boogaloo&family=Geist+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Rubik", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Boogaloo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Boogaloo", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-paper: #fdf9f1;
-  --color-ink: #012d1d;
-  --color-muted: #414844;
-  --color-coral: #c23e2d;
-  --color-coral-dark: #a83225;
-  --color-teal: #006c48;
-  --color-teal-dark: #00583b;
-  --color-sun: #f4a261;
+
+  /* Arcade Palette Tokens matching Stitch Redesign */
+  --color-accent: #f2d679;
+  --color-on-accent: #2d2100;
+  --color-accent-container: #fbf1ce;
+  --color-on-accent-container: #4a3800;
+
+  --color-coral: #c95b45;
+  --color-coral-dark: #9d422f;
+  --color-on-coral: #121212;
+  --color-coral-container: #fadad3;
+  --color-on-coral-container: #5c1b0e;
+
+  --color-warm-brown: #7a5438;
+  --color-warm-brown-light: #d6c5b3;
+
+  --color-success: #2b6e4c;
+  --color-on-success: #ffffff;
+  --color-success-container: #cbead7;
+  --color-on-success-container: #0f3824;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-light-primary: #002717;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #143d2b;
+  --color-light-on-primary-container: #cbead7;
+
+  --color-light-secondary: #3b6751;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #c7dfce;
+  --color-light-on-secondary-container: #143d2b;
+
+  --color-light-surface: #f7f2e7;
+  --color-light-surface-bright: #fffdf8;
+  --color-light-surface-container-lowest: #fffdf8;
+  --color-light-surface-container-low: #fbf8f1;
+  --color-light-surface-container: #f2ece0;
+  --color-light-surface-container-high: #eae2d2;
+  --color-light-on-surface: #1d1c15;
+  --color-light-on-surface-variant: #414943;
+  --color-light-outline: #7a7467;
+  --color-light-outline-variant: #cfc6b4;
+
+  /* Legacy aliases kept so existing utilities remain valid */
+  --color-paper: #f7f2e7;
+  --color-ink: #002717;
+  --color-muted: #414943;
+  --color-teal: #3b6751;
+  --color-teal-dark: #143d2b;
+  --color-sun: #f2d679;
   --color-mint: #52b788;
-  --color-mint-tint: #d8f3dc;
-  --color-marigold-tint: #fff1d6;
-  --color-surface-low: #f7f3eb;
-  --color-outline-variant: #c1c8c2;
+  --color-mint-tint: #cbead7;
+  --color-marigold-tint: #fbf1ce;
+  --color-surface-low: #fbf8f1;
+  --color-outline-variant: #d6c5b3;
 }
 
 :root {
@@ -25,24 +75,6 @@
   font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --sf-paper: #fdf9f1;
-  --sf-surface: #ffffff;
-  --sf-surface-low: #f7f3eb;
-  --sf-surface-container: #f1ede6;
-  --sf-green: #012d1d;
-  --sf-green-container: #1b4332;
-  --sf-green-soft: #86af99;
-  --sf-secondary: #006c48;
-  --sf-mint: #52b788;
-  --sf-mint-tint: #d8f3dc;
-  --sf-marigold: #f4a261;
-  --sf-marigold-tint: #fff1d6;
-  --sf-tertiary: #4f0e00;
-  --sf-coral: #c23e2d;
-  --sf-error: #ba1a1a;
-  --sf-error-tint: #ffdad6;
-  --sf-border: rgba(193, 200, 194, 0.6);
-  --sf-shadow: 0 18px 46px -34px rgba(1, 45, 29, 0.25);
 }
 
 @layer base {
@@ -52,12 +84,12 @@
     min-height: 100%;
   }
   html {
-    background: var(--sf-paper);
+    background: #143d2b;
   }
   body {
     margin: 0;
-    color: #1c1c17;
-    background: var(--sf-paper);
+    color: #1d1c15;
+    background: #143d2b;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -71,10 +103,11 @@
     -webkit-tap-highlight-color: transparent;
   }
   ::selection {
-    background: rgba(82, 183, 136, 0.28);
+    background: rgba(242, 214, 121, 0.45);
+    color: #002717;
   }
   :focus-visible {
-    outline-color: #012d1d;
+    outline-color: #002717;
   }
 }
 
@@ -90,60 +123,35 @@
   vertical-align: middle;
 }
 
-@keyframes sf-screen-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 10px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+/* Classic Arcade Dot Backdrop & Tabletop Mat */
+.arcade-backdrop {
+  background-color: #143d2b;
+  background-image: radial-gradient(rgba(203, 234, 215, 0.12) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
 }
-@keyframes sf-item-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+
+.arcade-mat {
+  background-color: #f7f2e7;
+  background-image: radial-gradient(rgba(122, 84, 56, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
+
+.canvas-paper {
+  background-color: #fffdf8;
+  background-image: radial-gradient(rgba(20, 61, 43, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
 @keyframes sf-soft-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(194, 62, 45, 0.22);
+    box-shadow: 0 3px 0 0 #5c1b0e, 0 0 0 0 rgba(201, 91, 69, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(194, 62, 45, 0);
+    box-shadow: 0 3px 0 0 #5c1b0e, 0 0 0 8px rgba(201, 91, 69, 0);
   }
 }
 
-.app-screen {
-  animation: sf-screen-enter 0.32s cubic-bezier(0.2, 0, 0, 1) both;
-}
-.motion-stagger > * {
-  animation: sf-item-enter 0.34s cubic-bezier(0.2, 0, 0, 1) both;
-}
-.motion-stagger > *:nth-child(2) {
-  animation-delay: 45ms;
-}
-.motion-stagger > *:nth-child(3) {
-  animation-delay: 90ms;
-}
-.motion-stagger > *:nth-child(4) {
-  animation-delay: 135ms;
-}
-.motion-stagger > *:nth-child(5) {
-  animation-delay: 180ms;
-}
-.motion-stagger > *:nth-child(6) {
-  animation-delay: 225ms;
-}
-.motion-message {
-  animation: sf-item-enter 0.22s ease-out both;
-}
 .motion-urgent {
   animation: sf-soft-pulse 1.5s ease-in-out infinite;
 }
@@ -152,28 +160,6 @@ header {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
-button {
-  transition-property: transform, background-color, border-color, box-shadow, color, opacity;
-}
 button:disabled {
   transform: none !important;
-}
-.app-screen h1,
-.app-screen h2,
-.app-screen h3 {
-  text-wrap: balance;
-}
-.app-screen p {
-  text-wrap: pretty;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }

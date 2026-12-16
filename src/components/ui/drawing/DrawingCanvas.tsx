@@ -31,6 +31,7 @@ type DrawingCanvasProps = {
   readOnly?: boolean;
   className?: string;
   toolbarClassName?: string;
+  badgeLabel?: string;
   /** Fires on pointer release, with the finished stroke. */
   onStrokeComplete?: (stroke: Stroke) => void;
   onUndo?: (stroke: Stroke) => void;
@@ -57,6 +58,13 @@ type ToolbarButtonProps = {
   onClick: () => void;
 };
 
+const QUICK_COLORS = [
+  { hex: "#1D1C15", label: "Charcoal ink" },
+  { hex: "#143D2B", label: "Forest ink" },
+  { hex: "#C95B45", label: "Coral ink" },
+  { hex: "#7A5438", label: "Warm brown ink" },
+];
+
 function ToolbarButton({ label, icon, active = false, disabled = false, onClick }: ToolbarButtonProps) {
   return (
     <button
@@ -67,9 +75,11 @@ function ToolbarButton({ label, icon, active = false, disabled = false, onClick 
       aria-pressed={active}
       title={label}
       className={clsx(
-        "flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold transition",
+        "flex h-9 items-center justify-center gap-1.5 rounded-[12px] border-2 px-3 text-[12px] font-bold transition active:translate-y-0.5",
         "disabled:cursor-not-allowed disabled:opacity-40",
-        active ? "bg-ink text-white" : "bg-white text-ink hover:bg-ink/5",
+        active
+          ? "border-light-primary bg-light-primary-container text-light-on-primary shadow-[0_2px_0_0_#002717]"
+          : "border-warm-brown-light bg-light-surface-container-low text-light-on-surface shadow-[0_2px_0_0_#D6C5B3] hover:bg-light-surface-container",
       )}
     >
       <Icon src={icon} className={clsx("h-4 w-4", active && "invert")} />
@@ -90,11 +100,12 @@ export default function DrawingCanvas({
   defaultBrushSize = 5,
   minBrushSize = 1,
   maxBrushSize = 50,
-  defaultColor = "#1F2430",
+  defaultColor = "#1D1C15",
   defaultTool = "pen",
   readOnly = false,
   className,
   toolbarClassName,
+  badgeLabel,
   onStrokeComplete,
   onUndo,
   onRedo,
@@ -262,7 +273,7 @@ export default function DrawingCanvas({
       {!readOnly && (
         <div
           className={clsx(
-            "flex flex-wrap items-center gap-2 rounded-2xl bg-paper p-2",
+            "flex flex-wrap items-center gap-2 rounded-[16px] border-2 border-warm-brown-light bg-light-surface-container-low p-2",
             toolbarClassName,
           )}
         >
@@ -285,14 +296,38 @@ export default function DrawingCanvas({
           )}
 
           {showColor && (
-            <input
-              type="color"
-              aria-label="Brush color"
-              value={color}
-              disabled={tool === "eraser"}
-              onChange={(e) => setColor(e.target.value)}
-              className="h-10 w-12 cursor-pointer rounded-xl border-0 bg-white p-1 disabled:opacity-40"
-            />
+            <div className="flex items-center gap-1.5 px-1">
+              {QUICK_COLORS.map((swatch) => {
+                const selected = tool === "pen" && color.toUpperCase() === swatch.hex;
+                return (
+                  <button
+                    key={swatch.hex}
+                    type="button"
+                    aria-label={swatch.label}
+                    disabled={tool === "eraser"}
+                    onClick={() => {
+                      setTool("pen");
+                      setColor(swatch.hex);
+                    }}
+                    style={{ backgroundColor: swatch.hex }}
+                    className={clsx(
+                      "h-7 w-7 rounded-full border-2 transition-transform active:scale-95 disabled:opacity-40",
+                      selected
+                        ? "border-accent ring-2 ring-light-primary"
+                        : "border-warm-brown-light",
+                    )}
+                  />
+                );
+              })}
+              <input
+                type="color"
+                aria-label="Custom brush color"
+                value={color}
+                disabled={tool === "eraser"}
+                onChange={(e) => setColor(e.target.value)}
+                className="h-8 w-9 cursor-pointer rounded-[10px] border-2 border-warm-brown-light bg-white p-0.5 disabled:opacity-40"
+              />
+            </div>
           )}
 
           {showBrushSize &&
@@ -305,8 +340,10 @@ export default function DrawingCanvas({
                     onClick={() => setBrushSize(size)}
                     aria-pressed={brushSize === size}
                     className={clsx(
-                      "h-10 min-w-10 rounded-xl px-2 text-sm font-semibold",
-                      brushSize === size ? "bg-ink text-white" : "bg-white",
+                      "h-9 min-w-9 rounded-[10px] border-2 px-2 text-xs font-bold",
+                      brushSize === size
+                        ? "border-light-primary bg-light-primary-container text-light-on-primary"
+                        : "border-warm-brown-light bg-light-surface-bright text-light-on-surface",
                     )}
                   >
                     {size}
@@ -322,13 +359,13 @@ export default function DrawingCanvas({
                   max={maxBrushSize}
                   value={brushSize}
                   onChange={(e) => setBrushSize(Number(e.target.value))}
-                  className="w-24 accent-coral sm:w-32"
+                  className="w-20 accent-coral sm:w-28"
                 />
-                <span className="w-7 text-sm tabular-nums">{brushSize}</span>
+                <span className="w-6 font-mono text-xs tabular-nums">{brushSize}</span>
               </div>
             ))}
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5">
             {showUndo && (
               <ToolbarButton label="Undo" icon={undoIcon} onClick={undo} />
             )}
@@ -346,8 +383,13 @@ export default function DrawingCanvas({
 
       <div
         ref={wrapperRef}
-        className="relative aspect-[4/3] w-full touch-none overflow-hidden rounded-2xl border-2 border-ink/10 bg-white"
+        className="canvas-paper relative aspect-[4/3] w-full touch-none overflow-hidden rounded-[18px] border-2 border-warm-brown-light"
       >
+        {badgeLabel && (
+          <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full border border-warm-brown-light bg-light-surface-container/90 px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface-variant">
+            {badgeLabel}
+          </div>
+        )}
         <canvas
           ref={canvasRef}
           aria-label="Drawing canvas"
