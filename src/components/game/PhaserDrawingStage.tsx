@@ -14,7 +14,7 @@ type Props = {
 
 const COLORS = [0x012d1d, 0xc23e2d, 0x006c48, 0xf4a261, 0x2875c7];
 const COLOR_HEX = ["#012d1d", "#c23e2d", "#006c48", "#f4a261", "#2875c7"];
-const BRUSH_SIZES = [0.004, 0.008, 0.015] as const;
+const BRUSH_SIZES = [0.003, 0.007, 0.014] as const;
 const BRUSH_LABELS = ["S", "M", "L"] as const;
 
 export default function PhaserDrawingStage({
@@ -149,7 +149,7 @@ export default function PhaserDrawingStage({
       ): [number, number, number] {
         return [
           Math.max(0, Math.min(1, (pointer.x - area.x) / area.w)),
-          Math.max(0, Math.min(1, (pointer.y - area.y) / area.w)),
+          Math.max(0, Math.min(1, (pointer.y - area.y) / area.h)),
           0.5,
         ];
       }
@@ -460,7 +460,7 @@ export default function PhaserDrawingStage({
             stroke.tool === "eraser"
               ? 0xfffefa
               : Number.parseInt(stroke.color.slice(1), 16);
-          const lineWidth = Math.max(2, stroke.size * area.w);
+          const lineWidth = Math.max(1.25, stroke.size * Math.min(area.w, area.h));
 
           this.board?.lineStyle(lineWidth, tint, 1);
 
@@ -468,7 +468,7 @@ export default function PhaserDrawingStage({
             const [x, y] = stroke.points[0];
             this.board
               ?.fillStyle(tint, 1)
-              .fillCircle(area.x + x * area.w, area.y + y * area.w, lineWidth / 2);
+              .fillCircle(area.x + x * area.w, area.y + y * area.h, lineWidth / 2);
             return;
           }
 
