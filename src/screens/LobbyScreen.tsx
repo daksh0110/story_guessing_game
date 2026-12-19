@@ -282,7 +282,7 @@ export default function LobbyScreen({ code }: LobbyScreenProps) {
                 </span>
               </div>
               <p className="text-[13px] font-medium text-light-on-surface-variant">
-                Drawers sketch secret scenes blind while Guessers solve the comic.
+                Drawers split one secret story together while Guessers figure out the sentence.
               </p>
             </div>
 
