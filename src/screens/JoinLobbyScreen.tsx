@@ -154,7 +154,7 @@ export default function JoinLobbyScreen({
         <div className="mb-8 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-2xl" aria-hidden="true">✦</div>
         <p className="mb-2 text-xs font-extrabold uppercase tracking-[.2em] text-sun">Ready, set, sketch</p>
         <h2 className="font-display text-3xl font-bold leading-tight">One room. A whole lot of imagination.</h2>
-        <p className="mt-3 text-sm leading-6 text-white/75">Choose Drawer to illustrate a secret scene, or Guesser to piece the story together from the drawings.</p>
+        <p className="mt-3 text-sm leading-6 text-white/75">Choose Drawer to help illustrate a secret story, or Guesser to figure out the sentence from the drawings.</p>
         <div className="mt-7 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white/10 p-3"><p className="font-display text-2xl font-bold text-sun">01</p><p className="mt-1 text-xs text-white/75">Draw a scene</p></div>
           <div className="rounded-2xl bg-white/10 p-3"><p className="font-display text-2xl font-bold text-sun">02</p><p className="mt-1 text-xs text-white/75">Guess the story</p></div>

@@ -230,7 +230,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                     ? "Planning Phase: Use Team Chat to decide who draws each part before drawing unlocks!"
                     : room.status === RoomStatus.GUESSING || submitted
                       ? "Time's up! Your drawing is locked in while Guessers submit their final guess."
-                      : "Draw your part of the scene. Your drawing submits automatically when the timer ends."}
+                      : "Draw your part of the story. Your drawing submits automatically when the timer ends."}
                 </p>
                 <span className="text-[11px] font-bold text-light-secondary">
                   {room.status === RoomStatus.DRAWING && !submitted
@@ -261,7 +261,7 @@ export default function DrawingScreen({ room }: DrawingScreenProps) {
                   ? "Drawers are planning their strategy! Get ready to watch and guess."
                   : room.status === RoomStatus.GUESSING
                     ? "Time's up! Discuss in chat and click 'Submit as Final Guess' to lock in your guess."
-                    : "You're guessing this round. Watch the artists' drawings appear, then rebuild the story."}
+                    : "You're guessing this round. Watch the drawings appear live, then guess the secret story."}
               </p>
 
               {/* Mobile Panel Slider */}

@@ -14,15 +14,15 @@ import heroWoodland from "@/assets/images/hero-woodland.jpg";
 
 const HOW_IT_WORKS = [
   {
-    text: "Artists each get one secret scene card and draw only their panel.",
+    text: "Drawers share one secret story and use Team Chat to plan who draws each part.",
     badgeClass: "bg-light-primary-container text-light-on-primary border-2 border-light-primary",
   },
   {
-    text: "Guessers watch the comic come together live, without seeing prompts.",
+    text: "Drawers sketch live on their panels while Guessers watch the story take shape.",
     badgeClass: "bg-light-secondary text-light-on-secondary border-2 border-light-primary",
   },
   {
-    text: "Everyone reveals the real scenes and scores how close the guess came.",
+    text: "Guessers submit their final guess, then everyone reveals the story and match score.",
     badgeClass: "bg-accent text-on-accent border-2 border-warm-brown",
   },
 ];
@@ -64,9 +64,9 @@ export default function HomeScreen() {
           </h1>
 
           <p className="max-w-prose text-[15px] font-medium leading-[22px] text-light-on-surface-variant">
-            Teams split between sketchpad and detective desk. Artists draw their secret
-            scene card blind, and guessers piece the whole comic together from the
-            drawings alone.
+            Teams split into Drawers and Guessers. Drawers share one secret story, plan
+            who draws each part, and sketch together live—while Guessers race to guess
+            the sentence from the drawings.
           </p>
         </div>
 

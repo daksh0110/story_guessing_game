@@ -16,14 +16,14 @@ const TEAM_DETAILS: Record<
 > = {
   artists: {
     title: "Drawers",
-    subtitle: "1 scene each",
+    subtitle: "Draw together",
     icon: "brush",
     iconColor: "text-coral",
     emptyLabel: "Open drawer slot",
   },
   guessers: {
     title: "Guessers",
-    subtitle: "Rebuild story",
+    subtitle: "Guess the story",
     icon: "search",
     iconColor: "text-light-secondary",
     emptyLabel: "Open guesser slot",
